@@ -204,7 +204,7 @@ function lipSDF(upper: boolean): SDF {
     const rx = 0.27 * taper
     const ry = (upper ? 0.44 : 0.4) * taper
     const [cx, cy, cz] = pts[bi]
-    const qx = (x - cx) / rx, qy = (y - cy) / ry, qz = (z - cz) / 0.25
+    const qx = (x - cx) / rx, qy = (y - cy) / ry, qz = (z - cz) / (0.25 * taper)
     return (Math.hypot(qx, qy, qz * 0.35) - 1) * Math.min(rx, ry)
   }
 }
@@ -430,8 +430,8 @@ export function buildHeadModel(opts: HeadOptions = {}): THREE.Group {
     teeth('incisors_lower', LOWER_TEETH, archLower, 0, 3, teethMat, toothStep),
     teeth('molars_lower', LOWER_TEETH, archLower, 3, 8, teethMat, toothStep),
   )
-  const lipsUpper = centered('lips_upper', polygonize(lipSDF(true), [3.4, -0.1, -1.3], [4.6, 1.05, 1.3], s * 0.7, 2), tissue(COLORS.lips), [4.1, 0.45, 0])
-  const lipsLower = centered('lips_lower', polygonize(lipSDF(false), [3.4, -1.05, -1.3], [4.6, 0.1, 1.3], s * 0.7, 2), tissue(COLORS.lips), [4.05, -0.45, 0])
+  const lipsUpper = centered('lips_upper', polygonize(lipSDF(true), [3.3, -0.1, -1.7], [4.65, 1.05, 1.7], s * 0.7, 2), tissue(COLORS.lips), [4.1, 0.45, 0])
+  const lipsLower = centered('lips_lower', polygonize(lipSDF(false), [3.3, -1.05, -1.7], [4.65, 0.1, 1.7], s * 0.7, 2), tissue(COLORS.lips), [4.05, -0.45, 0])
 
   // pita suara kiri & kanan: origin di dinding samping, memanjang ke garis tengah saat tertutup (skala z = 1)
   const [fx0, fx1] = PROFILE.vocalFolds.x

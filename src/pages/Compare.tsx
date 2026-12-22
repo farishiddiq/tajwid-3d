@@ -1,11 +1,8 @@
-import { SpeakerHigh } from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Ar, Bidi } from '../components/common'
-import { comparePairs, getLetter, getMakhraj, harakatText, letters, sifatList, letterHasSifat, type Variant } from '../content'
-import { playSyllable } from '../engine/audio'
+import { comparePairs, getLetter, getMakhraj, letters, sifatList, letterHasSifat, type Variant } from '../content'
 import { buildSpec } from '../engine/spec'
-import { useApp } from '../store'
 import { CameraSync, ViewerController } from '../viewer/controller'
 import Viewer, { PlaybackControls } from '../viewer/Viewer'
 
@@ -15,7 +12,6 @@ export default function ComparePage() {
   const b = params.get('b') ?? 'shad'
   const va = (params.get('va') as Variant | null) ?? undefined
   const vb = (params.get('vb') as Variant | null) ?? undefined
-  const allowTts = useApp((s) => s.allowTts)
 
   // dua viewer berbagi satu timeline dan satu kamera
   const { ca, cb, sync } = useMemo(() => {
@@ -43,11 +39,6 @@ export default function ComparePage() {
   const label = (l: typeof la, v?: Variant) => `${l.name}${v === 'tafkhim' ? ' (tebal)' : v === 'tarqiq' ? ' (tipis)' : ''}`
   const diff = sifatList.filter((s) => letterHasSifat(a, s.id) !== letterHasSifat(b, s.id))
   const tafkhimDiff = sa.tafkhim !== sb.tafkhim
-
-  const listen = (id: string) => {
-    const l = getLetter(id)!
-    playSyllable({ letterId: id, harakat: 'sukun', text: harakatText(l, 'sukun'), rate: ca.timeline.state.speed, allowTts })
-  }
 
   return (
     <div className="page">
@@ -92,11 +83,8 @@ export default function ComparePage() {
                   <option value="tarqiq">tipis</option>
                 </select>
               )}
-              <button className="chip" onClick={() => listen(side.l.id)}>
-                <SpeakerHigh size={14} /> Dengar
-              </button>
             </div>
-            <Viewer spec={side.spec} controller={side.c} sync={sync} compact controls={false} title={`${label(side.l, side.v)} · M${side.l.makhraj}`} />
+            <Viewer spec={side.spec} controller={side.c} sync={sync} autoPlay compact controls={false} title={`${label(side.l, side.v)} · M${side.l.makhraj}`} />
           </div>
         ))}
         <div className="compare__controls">

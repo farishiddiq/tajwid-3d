@@ -5,12 +5,15 @@ import { config } from '../content'
 import { useApp } from '../store'
 
 const NAV = [
+  { to: '/belajar', label: 'Belajar' },
+  { to: '/ayat', label: 'Ayat' },
+  { to: '/hukum', label: 'Hukum' },
   { to: '/huruf', label: 'Huruf' },
   { to: '/makhraj', label: 'Makhraj' },
   { to: '/sifat', label: 'Sifat' },
   { to: '/bandingkan', label: 'Bandingkan' },
   { to: '/tafkhim', label: 'Tebal & tipis' },
-  { to: '/kuis', label: 'Kuis' },
+  { to: '/latihan', label: 'Latihan' },
   { to: '/tentang', label: 'Tentang' },
 ]
 
@@ -20,7 +23,7 @@ export const SHORTCUTS: [string, string][] = [
   ['1 / 2 / 3', 'Kecepatan 0.25x / 0.5x / 1x'],
   [', / .', 'Fase sebelumnya / berikutnya'],
   ['L', 'Loop'],
-  ['← / →', 'Huruf sebelumnya / berikutnya'],
+  ['← / →', 'Huruf atau kartu sebelumnya / berikutnya'],
   ['V', 'Ganti sudut kamera'],
   ['C', 'Reset kamera'],
   ['T', 'Kulit transparan / tampil'],
@@ -92,7 +95,7 @@ export default function Layout() {
         <div className="header__tools">
           {config.contentStatus === 'draft' && (
             <Link to="/tentang" className="draft draft--header" title={`${config.contentStatusNote} Riwayat Hafs 'an 'Ashim · 17 makhraj menurut Imam Ibnul Jazari.`}>
-              Draf · belum divalidasi
+              Draf
             </Link>
           )}
           <button className={`btn btn--ghost${presentation ? ' btn--on' : ''}`} onClick={() => setPresentation(!presentation)} aria-pressed={presentation} title="Mode guru / presentasi (P)">

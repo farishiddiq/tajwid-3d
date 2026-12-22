@@ -1,0 +1,388 @@
+[
+  {
+    "id": "awam",
+    "nama": "Awam",
+    "ringkas": "Mengenal alat ucap, 28 huruf dari tempat keluarnya, dan harakat.",
+    "unit": [
+      {
+        "id": "alat-ucap",
+        "nama": "Alat ucap",
+        "pelajaran": [
+          {
+            "id": "lima-area",
+            "judul": "Lima tempat keluar huruf",
+            "tujuan": "Tahu nama dan letak lima area makhraj.",
+            "kartu": [
+              { "judul": "Apa itu tajwid", "teks": "Tajwid artinya membaguskan. Dalam membaca Al-Qur'an, tajwid berarti mengeluarkan setiap huruf dari tempatnya dan memberi hak setiap huruf. Materi di sini memakai riwayat Hafs dari 'Ashim, bacaan yang umum di Indonesia.", "huruf": "alif_mad" },
+              { "judul": "Rongga mulut dan tenggorokan", "teks": "Al-Jauf adalah ruang kosong. Udara lewat tanpa tersentuh apa pun. Dari sini keluar tiga huruf mad: alif, waw mati, dan ya mati.", "huruf": "alif_mad" },
+              { "judul": "Tenggorokan", "teks": "Al-Halq punya tiga titik: pangkal (ء ه), tengah (ع ح), dan ujung yang dekat mulut (غ خ).", "huruf": "ain" },
+              { "judul": "Lidah", "teks": "Al-Lisan adalah area terbesar: 10 makhraj untuk 18 huruf, dari pangkal sampai ujung lidah.", "huruf": "qof" },
+              { "judul": "Dua bibir", "teks": "Asy-Syafatain menghasilkan ف dengan bibir bawah dan gigi atas, serta ب م و dengan kedua bibir.", "huruf": "ba" },
+              { "judul": "Pangkal hidung", "teks": "Al-Khaisyum adalah tempat dengung. Perhatikan langit-langit lunak turun, lalu udara mengalir ke hidung.", "huruf": "mim" }
+            ],
+            "soal": [
+              { "q": "Huruf ع keluar dari area mana?", "opsi": ["Tenggorokan", "Lidah", "Dua bibir", "Pangkal hidung"], "sebab": "ع keluar dari tengah tenggorokan (Al-Halq)." },
+              { "q": "Area mana yang paling banyak makhrajnya?", "opsi": ["Lidah", "Tenggorokan", "Dua bibir", "Rongga mulut"], "sebab": "Lidah memiliki 10 makhraj untuk 18 huruf." },
+              { "q": "Dengung keluar dari mana?", "opsi": ["Pangkal hidung", "Ujung lidah", "Pangkal tenggorokan", "Dua bibir"], "sebab": "Dengung (ghunnah) keluar dari Al-Khaisyum, pangkal hidung." },
+              { "q": "Huruf apa yang keluar tanpa ada bagian mulut yang bersentuhan?", "opsi": ["Huruf mad", "Huruf qalqalah", "Huruf tenggorokan", "Huruf bibir"], "sebab": "Huruf mad keluar dari rongga kosong (Al-Jauf), tanpa titik sentuh." }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "huruf",
+        "nama": "Huruf dari dalam ke luar",
+        "pelajaran": [
+          { "id": "h-halq-1", "judul": "ء dan ه", "tujuan": "Membedakan suara yang ditutup dan napas yang mengalir di pangkal tenggorokan.", "huruf": ["hamzah", "ha"] },
+          { "id": "h-halq-2", "judul": "ع dan ح", "tujuan": "Menyempitkan tengah tenggorokan tanpa mencekiknya.", "huruf": ["ain", "hha"] },
+          { "id": "h-halq-3", "judul": "غ dan خ", "tujuan": "Mengenali dua huruf tebal dari ujung tenggorokan.", "huruf": ["ghain", "kho"] },
+          { "id": "h-pangkal", "judul": "ق dan ك", "tujuan": "Merasakan beda pangkal lidah paling belakang dan sedikit ke depan.", "huruf": ["qof", "kaf"] },
+          { "id": "h-tengah", "judul": "ج ش ي", "tujuan": "Mengangkat tengah lidah ke langit-langit keras.", "huruf": ["jim", "syin", "ya"] },
+          { "id": "h-tepi", "judul": "ض dan ل", "tujuan": "Memakai tepi lidah, bukan ujungnya.", "huruf": ["dhad", "lam"] },
+          { "id": "h-ujung-1", "judul": "ن dan ر", "tujuan": "Menyentuh gusi dengan ujung lidah, dengan dan tanpa dengung.", "huruf": ["nun", "ra"] },
+          { "id": "h-ujung-2", "judul": "ت د ط", "tujuan": "Satu tempat, tiga sifat berbeda.", "huruf": ["ta", "dal", "tho"] },
+          { "id": "h-ujung-3", "judul": "س ز ص", "tujuan": "Mengenali huruf berdesis dan pasangan tebalnya.", "huruf": ["sin", "zai", "shad"] },
+          { "id": "h-ujung-4", "judul": "ث ذ ظ", "tujuan": "Mengeluarkan ujung lidah sampai ke ujung gigi atas.", "huruf": ["tsa", "dzal", "zho"] },
+          { "id": "h-bibir", "judul": "ف ب م و", "tujuan": "Membedakan empat cara kerja bibir.", "huruf": ["fa", "ba", "mim", "waw"] }
+        ]
+      },
+      {
+        "id": "harakat",
+        "nama": "Harakat dan tanda baca",
+        "pelajaran": [
+          {
+            "id": "tiga-harakat",
+            "judul": "Fathah, kasrah, dhammah",
+            "tujuan": "Membentuk tiga vokal dengan mulut yang tepat.",
+            "kartu": [
+              { "judul": "Fathah: mulut membuka", "teks": "Rahang turun dan lidah rendah. Bunyinya a, jangan condong ke e atau o.", "baca": "كَ", "kamera": "side" },
+              { "judul": "Kasrah: rahang naik", "teks": "Tengah lidah naik dan bibir tertarik ke samping. Bunyinya i, jangan condong ke e.", "baca": "كِ", "kamera": "side" },
+              { "judul": "Dhammah: bibir membulat", "teks": "Kedua bibir maju dan membulat. Bunyinya u, jangan condong ke o.", "baca": "كُ", "kamera": "front", "utuh": true },
+              { "judul": "Tiga harakat berurutan", "teks": "Setiap harakat pendek dihitung satu harakat. Panjangnya harus sama.", "arab": "رُسُلٌۭ", "ref": "35:4" }
+            ],
+            "soal": [
+              { "q": "Harakat mana yang membuat bibir maju dan membulat?", "opsi": ["Dhammah", "Fathah", "Kasrah", "Sukun"], "sebab": "Dhammah berbunyi u dengan bibir membulat." },
+              { "q": "Apa yang terjadi pada rahang saat membaca fathah?", "opsi": ["Turun membuka", "Naik merapat", "Tidak bergerak", "Bergeser ke samping"], "sebab": "Pada fathah mulut membuka dan rahang turun." },
+              { "q": "Berapa panjang satu harakat pendek?", "opsi": ["1 harakat", "2 harakat", "4 harakat", "6 harakat"], "sebab": "Fathah, kasrah, dan dhammah masing-masing satu harakat." }
+            ]
+          },
+          {
+            "id": "sukun-tasydid",
+            "judul": "Sukun dan tasydid",
+            "tujuan": "Membaca huruf mati dan huruf dobel dengan benar.",
+            "kartu": [
+              { "judul": "Sukun: huruf tanpa vokal", "teks": "Lidah atau bibir sampai di makhraj, lalu langsung pindah ke huruf berikutnya.", "arab": "نَعْبُدُ", "ref": "1:5" },
+              { "judul": "Tasydid: dua huruf jadi satu", "teks": "Huruf bertasydid adalah huruf mati yang menyatu dengan huruf berharakat. Tekan dulu, baru lepas ke harakatnya.", "arab": "رَبِّ", "ref": "1:2" },
+              { "judul": "Jangan hilangkan tasydid", "teks": "Tasydid yang tidak ditekan mengubah arti. إِيَّاكَ tidak boleh dibaca tanpa tekanan pada ya.", "arab": "إِيَّاكَ", "ref": "1:5" }
+            ],
+            "soal": [
+              { "q": "Huruf bertasydid sebenarnya terdiri dari apa?", "opsi": ["Huruf mati lalu huruf berharakat yang sama", "Dua huruf berharakat", "Satu huruf yang dipanjangkan", "Huruf mati lalu hamzah"], "sebab": "Huruf pertama mati dan melebur ke huruf kedua yang berharakat." },
+              { "q": "Apa akibat menghilangkan tasydid pada إِيَّاكَ?", "opsi": ["Arti bisa berubah", "Hanya kurang indah", "Tidak ada", "Bacaan menjadi lebih panjang"], "sebab": "Tasydid mewakili satu huruf. Menghilangkannya berarti membuang satu huruf." },
+              {"q": "Setelah lidah sampai di makhraj huruf bersukun, apa yang dilakukan?", "opsi": ["Langsung pindah ke huruf berikutnya", "Ditahan dua harakat", "Diberi sedikit vokal e", "Berhenti sejenak"], "sebab": "Huruf bersukun dibaca tanpa vokal dan tanpa jeda."}
+            ]
+          },
+          {
+            "id": "tanwin",
+            "judul": "Tanwin",
+            "tujuan": "Mendengar nun mati di balik tanwin.",
+            "kartu": [
+              { "judul": "Tanwin berbunyi nun mati", "teks": "Tanwin adalah harakat ditambah bunyi nun mati yang tidak ditulis. Lihat ujung lidah naik ke gusi di akhir kata pertama.", "arab": "حَاسِدٍ إِذَا", "ref": "113:5" },
+              { "judul": "Hilang saat berhenti", "teks": "Saat berhenti pada tanwin dhammah atau kasrah, bunyi nun hilang dan huruf terakhir dimatikan.", "arab": "أَحَدٌ", "ref": "112:1" },
+              { "judul": "Fathatain menjadi panjang", "teks": "Saat berhenti pada tanwin fathah, bunyi nun diganti alif dan dibaca 2 harakat.", "arab": "أَفْوَاجًۭا", "ref": "110:2" }
+            ],
+            "soal": [
+              { "q": "Bunyi apa yang tersembunyi dalam tanwin?", "opsi": ["Nun mati", "Mim mati", "Lam mati", "Hamzah"], "sebab": "Tanwin berbunyi nun mati di akhir kata." },
+              { "q": "Bagaimana membaca أَفْوَاجًۭا saat berhenti?", "opsi": ["Afwājā, panjang 2 harakat", "Afwājan", "Afwāj", "Afwājan, didengungkan"], "sebab": "Tanwin fathah diganti alif saat berhenti." },
+              {"q": "Bagaimana membaca أَحَدٌ saat berhenti?", "opsi": ["Ahad, huruf dal dimatikan", "Ahadun", "Ahadū, panjang", "Ahadan"], "sebab": "Tanwin dhammah dan kasrah hilang saat berhenti, dan huruf terakhirnya dimatikan."}
+            ]
+          },
+          {
+            "id": "mad-dasar",
+            "judul": "Panjang dan pendek",
+            "tujuan": "Membedakan satu harakat dan dua harakat.",
+            "kartu": [
+              { "judul": "Alif setelah fathah", "teks": "Perhatikan hitungannya: vokal pendek satu ketukan, vokal panjang dua ketukan dengan bentuk mulut yang sama.", "arab": "مَا", "ref": "109:2" },
+              { "judul": "Ya mati setelah kasrah", "teks": "Lidah tetap tinggi selama dua ketukan.", "arab": "فِى", "ref": "105:2" },
+              { "judul": "Waw mati setelah dhammah", "teks": "Bibir tetap membulat selama dua ketukan.", "arab": "أَعُوذُ", "ref": "113:1" },
+              { "judul": "Alif kecil juga panjang", "teks": "Alif kecil di atas huruf dibaca sama dengan alif biasa: 2 harakat.", "arab": "مَٰلِكِ", "ref": "1:4" }
+            ],
+            "soal": [
+              { "q": "Berapa harakat panjang مَا?", "opsi": ["2 harakat", "1 harakat", "4 harakat", "6 harakat"], "sebab": "Alif setelah fathah dibaca 2 harakat." },
+              { "q": "Alif kecil pada مَٰلِكِ dibaca bagaimana?", "opsi": ["Panjang 2 harakat", "Pendek", "Tidak dibaca", "Didengungkan"], "sebab": "Alif kecil adalah huruf mad, dibaca 2 harakat." },
+              {"q": "Bagaimana posisi bibir selama membaca waw mad pada أَعُوذُ?", "opsi": ["Membulat selama dua harakat", "Membulat lalu langsung terbuka", "Tertarik ke samping", "Tertutup rapat"], "sebab": "Bentuk mulut dipertahankan sampai hitungan dua harakat selesai."}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pemula",
+    "nama": "Pemula",
+    "ringkas": "Hukum yang paling sering muncul: nun mati, mim mati, dengung, alif lam, dan qalqalah.",
+    "unit": [
+      {
+        "id": "nun-mati",
+        "nama": "Nun mati dan tanwin",
+        "pelajaran": [
+          { "id": "p-izhar", "judul": "Izhar halqi", "tujuan": "Membaca nun dengan jelas sebelum enam huruf tenggorokan.", "hukum": ["izhar_halqi"] },
+          {
+            "id": "p-idgham", "judul": "Idgham bighunnah", "tujuan": "Meleburkan nun dengan dengung pada ي ن م و.", "hukum": ["idgham_bighunnah"], "lawan": ["izhar_halqi"],
+            "penutup": [{ "judul": "Pengecualian satu kata", "teks": "Bila nun mati bertemu و atau ي dalam satu kata, nun dibaca jelas. Ini disebut izhar muthlaq.", "arab": "ٱلدُّنْيَا", "ref": "87:16" }],
+            "soal": [{ "q": "Mengapa دُنْيَا tidak dilebur?", "opsi": ["Karena nun dan ya berada dalam satu kata", "Karena ya bukan huruf idgham", "Karena ada alif sesudahnya", "Karena nun bertasydid"], "sebab": "Idgham nun mati hanya berlaku antar dua kata. Dalam satu kata dibaca izhar muthlaq." }]
+          },
+          { "id": "p-idgham-bila", "judul": "Idgham bila ghunnah", "tujuan": "Meleburkan nun tanpa dengung pada ل dan ر.", "hukum": ["idgham_bilaghunnah"], "lawan": ["idgham_bighunnah", "izhar_halqi"] },
+          { "id": "p-iqlab", "judul": "Iqlab", "tujuan": "Mengganti nun menjadi mim yang didengungkan.", "hukum": ["iqlab"], "lawan": ["idgham_bighunnah", "idgham_bilaghunnah"] },
+          {
+            "id": "p-ikhfa", "judul": "Ikhfa haqiqi", "tujuan": "Menyamarkan nun tanpa menempelkan lidah.", "hukum": ["ikhfa_haqiqi"], "maksKartu": 8, "lawan": ["izhar_halqi", "iqlab", "idgham_bighunnah"],
+            "soal": [
+              { "q": "Di mana ujung lidah saat ikhfa?", "opsi": ["Tidak menempel, bersiap ke huruf berikutnya", "Menempel di gusi", "Di antara gigi", "Menempel di langit-langit lunak"], "sebab": "Bila lidah menempel, yang terdengar adalah nun yang jelas, bukan ikhfa." },
+              { "q": "Bagaimana dengung ikhfa sebelum ق atau ط?", "opsi": ["Tebal", "Tipis", "Tanpa dengung", "Dipantulkan"], "sebab": "Dengung ikhfa mengikuti huruf sesudahnya. Huruf isti'la membuatnya tebal." }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mim-mati",
+        "nama": "Mim mati dan dengung",
+        "pelajaran": [
+          { "id": "p-mim", "judul": "Tiga hukum mim mati", "tujuan": "Membedakan ikhfa syafawi, idgham mimi, dan izhar syafawi.", "hukum": ["ikhfa_syafawi", "idgham_mimi", "izhar_syafawi"], "maksKartu": 9 },
+          { "id": "p-ghunnah", "judul": "Nun dan mim bertasydid", "tujuan": "Menahan dengung tepat dua harakat.", "hukum": ["ghunnah_musyaddadah"], "lawan": ["idgham_mimi", "izhar_syafawi"] }
+        ]
+      },
+      {
+        "id": "alif-lam",
+        "nama": "Alif lam dan qalqalah",
+        "pelajaran": [
+          {
+            "id": "p-alif-lam", "judul": "Qamariyah dan syamsiyah", "tujuan": "Tahu kapan lam dibaca dan kapan dilewati.", "hukum": ["alif_lam_qamariyah", "alif_lam_syamsiyah"], "maksKartu": 10,
+            "soal": [{ "q": "Tanda apa yang menunjukkan alif lam qamariyah dalam mushaf?", "opsi": ["Sukun di atas lam", "Tasydid pada huruf sesudahnya", "Alif kecil", "Garis panjang di atas lam"], "sebab": "Pada qamariyah lam bersukun dan dibaca. Pada syamsiyah huruf sesudahnya bertasydid." }]
+          },
+          { "id": "p-qalqalah", "judul": "Qalqalah sughra dan kubra", "tujuan": "Memantulkan ق ط ب ج د tanpa menambah vokal.", "hukum": ["qalqalah_sughra", "qalqalah_kubra"], "maksKartu": 9 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "menengah",
+    "nama": "Menengah",
+    "ringkas": "Semua jenis mad, tebal dan tipis, sifat huruf, lalu diterapkan pada Al-Fatihah.",
+    "unit": [
+      {
+        "id": "mad",
+        "nama": "Mad",
+        "pelajaran": [
+          { "id": "m-thabii", "judul": "Mad thabi'i, badal, dan 'iwadh", "tujuan": "Menguasai mad dua harakat.", "hukum": ["mad_thabii", "mad_badal", "mad_iwadh"], "maksKartu": 9 },
+          { "id": "m-shilah", "judul": "Mad shilah", "tujuan": "Memanjangkan ha dhamir saat disambung.", "hukum": ["mad_shilah_qashirah", "mad_shilah_thawilah"], "maksKartu": 8, "lawan": ["mad_thabii"] },
+          {
+            "id": "m-hamzah", "judul": "Mad wajib dan mad jaiz", "tujuan": "Membedakan hamzah satu kata dan beda kata.", "hukum": ["mad_wajib", "mad_jaiz"], "maksKartu": 9, "lawan": ["mad_badal", "mad_thabii"],
+            "soal": [{ "q": "Apa beda mad wajib dan mad jaiz?", "opsi": ["Letak hamzah: satu kata atau beda kata", "Jenis harakatnya", "Ada tidaknya dengung", "Tebal tipisnya huruf"], "sebab": "Mad wajib bertemu hamzah dalam satu kata, mad jaiz bertemu hamzah di kata berikutnya." }]
+          },
+          { "id": "m-waqaf", "judul": "Mad 'aridh dan mad lin", "tujuan": "Mengatur panjang di akhir ayat.", "hukum": ["mad_aridh", "mad_lin"], "maksKartu": 8, "lawan": ["mad_thabii", "mad_iwadh"] },
+          { "id": "m-lazim-kilmi", "judul": "Mad lazim dalam kata", "tujuan": "Memanjangkan enam harakat sebelum tasydid atau sukun asli.", "hukum": ["mad_lazim_kilmi_mutsaqqal", "mad_lazim_kilmi_mukhaffaf"], "maksKartu": 8, "lawan": ["mad_wajib", "mad_aridh"] },
+          {
+            "id": "m-lazim-harfi", "judul": "Huruf pembuka surah", "tujuan": "Membaca huruf muqatha'ah dengan ejaan dan panjang yang benar.", "hukum": ["mad_lazim_harfi_mutsaqqal", "mad_lazim_harfi_mukhaffaf"], "maksKartu": 9, "lawan": ["mad_thabii"],
+            "penutup": [{ "judul": "Tiga kelompok huruf pembuka", "teks": "Alif tidak panjang. Huruf ح ي ط ه ر dibaca 2 harakat. Huruf ن ق ص ع س ل ك م dibaca 6 harakat, dan ع boleh 4.", "arab": "كٓهيعٓصٓ", "ref": "19:1" }],
+            "soal": [{ "q": "Pada طه, berapa harakat masing-masing huruf?", "opsi": ["2 harakat", "4 harakat", "6 harakat", "1 harakat"], "sebab": "ط dan ه termasuk kelompok ح ي ط ه ر yang dibaca 2 harakat." }]
+          }
+        ]
+      },
+      {
+        "id": "tebal-tipis",
+        "nama": "Tebal dan tipis",
+        "pelajaran": [
+          {
+            "id": "t-istila", "judul": "Tujuh huruf tebal", "tujuan": "Mengangkat pangkal lidah pada huruf isti'la.",
+            "kartu": [
+              { "judul": "Pangkal lidah naik", "teks": "Tujuh huruf selalu tebal: خ ص ض غ ط ق ظ. Panah menunjukkan pangkal lidah naik ke langit-langit.", "huruf": "tho", "kamera": "side" },
+              { "judul": "Bandingkan dengan pasangannya", "teks": "ت memakai tempat yang sama dengan ط, tetapi pangkal lidahnya turun.", "huruf": "ta", "kamera": "side" },
+              { "judul": "Empat huruf melekat", "teks": "Pada ص ض ط ظ, tengah lidah juga melengkung ke langit-langit (ithbaq). Keempatnya paling tebal.", "huruf": "shad" },
+              { "judul": "Tebal juga saat kasrah", "teks": "Huruf isti'la berkasrah tetap tebal, tetapi tingkatnya paling rendah.", "arab": "ٱلصِّرَٰطَ", "ref": "1:6" },
+              { "judul": "Alif mengikuti huruf sebelumnya", "teks": "Alif mad setelah huruf tebal ikut tebal. Alif setelah huruf tipis tetap tipis.", "arab": "قَالَ", "ref": "2:30" }
+            ],
+            "soal": [
+              { "q": "Kelompok mana yang semuanya huruf isti'la?", "opsi": ["خ ص ض غ", "ت د ث ذ", "س ز ف م", "ك ج ش ي"], "sebab": "Huruf isti'la: خ ص ض غ ط ق ظ." },
+              { "q": "Bagian lidah mana yang naik saat menebalkan huruf?", "opsi": ["Pangkal lidah", "Ujung lidah", "Tepi kiri lidah", "Tidak ada"], "sebab": "Isti'la berarti pangkal lidah terangkat ke langit-langit." },
+              { "q": "Alif pada قَالَ dibaca bagaimana?", "opsi": ["Tebal, mengikuti ق", "Tipis", "Pendek", "Mendengung"], "sebab": "Alif mengikuti huruf sebelumnya, dan ق huruf tebal." }
+            ]
+          },
+          { "id": "t-lam", "judul": "Lam pada lafaz Allah", "tujuan": "Menebalkan atau menipiskan lam sesuai harakat sebelumnya.", "hukum": ["lam_tafkhim", "lam_tarqiq"], "maksKartu": 9 },
+          {
+            "id": "t-ra", "judul": "Ra tebal dan ra tipis", "tujuan": "Menentukan tebal tipisnya ra dari harakatnya.", "hukum": ["ra_tafkhim", "ra_tarqiq"], "maksKartu": 9,
+            "penutup": [
+              { "judul": "Kasrah asli lalu huruf tebal", "teks": "Ra mati setelah kasrah biasanya tipis. Bila sesudahnya huruf isti'la dalam satu kata, ra dibaca tebal.", "arab": "مِرْصَادًۭا", "ref": "78:21" },
+              { "judul": "Boleh dua cara", "teks": "Pada فِرْقٍ, huruf isti'la sesudah ra berkasrah. Ra boleh dibaca tebal atau tipis.", "arab": "فِرْقٍۢ", "ref": "26:63" }
+            ],
+            "soal": [{ "q": "Mengapa ra pada مِرْصَادًۭا dibaca tebal?", "opsi": ["Sesudahnya huruf isti'la dalam satu kata", "Karena didahului kasrah", "Karena di tengah kata", "Karena bertemu alif"], "sebab": "ص adalah huruf isti'la, sehingga ra mati sesudah kasrah asli tetap tebal." }]
+          }
+        ]
+      },
+      {
+        "id": "sifat",
+        "nama": "Sifat huruf",
+        "pelajaran": [
+          { "id": "s-napas", "judul": "Napas dan suara", "tujuan": "Membedakan hams dan jahr, syiddah dan rakhawah.", "sifat": ["hams", "jahr", "syiddah", "tawassuth", "rakhawah"] },
+          { "id": "s-lidah", "judul": "Gerak lidah", "tujuan": "Membedakan isti'la, istifal, ithbaq, dan infitah.", "sifat": ["istila", "istifal", "ithbaq", "infitah"] },
+          { "id": "s-tunggal", "judul": "Sifat tanpa lawan", "tujuan": "Mengenali tujuh sifat khusus lewat geraknya.", "sifat": ["shafir", "qalqalah", "lin", "inhiraf", "takrir", "tafasysyi", "istithalah"] }
+        ]
+      },
+      {
+        "id": "fatihah",
+        "nama": "Terapkan pada Al-Fatihah",
+        "pelajaran": [
+          { "id": "f-1", "judul": "Al-Fatihah ayat 1 sampai 4", "tujuan": "Menemukan setiap hukum dalam empat ayat pertama.", "ayat": [1, 1, 4] },
+          { "id": "f-2", "judul": "Al-Fatihah ayat 5 sampai 7", "tujuan": "Menyempurnakan bacaan sampai akhir surah.", "ayat": [1, 5, 7] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mahir",
+    "nama": "Mahir",
+    "ringkas": "Idgham antarhuruf, waqaf dan ibtida, bacaan gharib riwayat Hafs, dan tingkatan bacaan.",
+    "unit": [
+      {
+        "id": "idgham-huruf",
+        "nama": "Idgham antarhuruf",
+        "pelajaran": [
+          { "id": "i-sama", "judul": "Mutamatsilain", "tujuan": "Melebur dua huruf yang sama.", "hukum": ["idgham_mutamatsilain"], "lawan": ["idgham_mimi", "idgham_bilaghunnah"] },
+          {
+            "id": "i-dekat", "judul": "Mutajanisain dan mutaqaribain", "tujuan": "Melebur huruf yang satu makhraj dan yang berdekatan.", "hukum": ["idgham_mutajanisain", "idgham_mutaqaribain"], "maksKartu": 11, "lawan": ["idgham_mutamatsilain"],
+            "soal": [{ "q": "Bagaimana membaca ط pada أَحَطتُ?", "opsi": ["Tidak dipantulkan, tebalnya masih terdengar", "Dipantulkan seperti qalqalah", "Dilebur penuh menjadi ت", "Dibaca dengan dengung"], "sebab": "Ini idgham yang tidak sempurna (naqish): makhraj bersatu, sifat tebal ط tetap ada." }]
+          }
+        ]
+      },
+      {
+        "id": "waqaf",
+        "nama": "Waqaf dan ibtida",
+        "pelajaran": [
+          {
+            "id": "w-cara", "judul": "Cara berhenti", "tujuan": "Mengubah akhir kata dengan benar saat berhenti.",
+            "kartu": [
+              { "judul": "Harakat dimatikan", "teks": "Akhir kata berharakat fathah, kasrah, atau dhammah menjadi sukun saat berhenti.", "arab": "ٱلْعَٰلَمِينَ", "ref": "1:2" },
+              { "judul": "Tanwin fathah menjadi alif", "teks": "Bunyi nun hilang, diganti panjang 2 harakat.", "arab": "تَوَّابًۢا", "ref": "110:3" },
+              { "judul": "Ta marbuthah menjadi ha", "teks": "ة selalu dibaca ه saat berhenti, juga bila bertanwin fathah.", "arab": "رَحْمَةً", "ref": "3:8" },
+              { "judul": "Huruf bertasydid tetap ditekan", "teks": "Tekanan tasydid dipertahankan sebentar. Pada huruf qalqalah, pantulkan setelah ditekan.", "arab": "وَتَبَّ", "ref": "111:1" },
+              { "judul": "Ha dhamir menjadi pendek", "teks": "Panjang mad shilah hilang saat berhenti.", "arab": "أَخْلَدَهُۥ", "ref": "104:3" }
+            ],
+            "soal": [
+              { "q": "رَحْمَةًۭ dibaca apa saat berhenti?", "opsi": ["Raḥmah", "Raḥmatan", "Raḥmatā", "Raḥmat"], "sebab": "Ta marbuthah berubah menjadi ha mati, juga saat bertanwin fathah." },
+              { "q": "Apa yang terjadi pada أَخْلَدَهُۥ saat berhenti?", "opsi": ["Ha dimatikan, tidak panjang", "Dipanjangkan 2 harakat", "Dipanjangkan 4 harakat", "Ha dibuang"], "sebab": "Mad shilah hanya berlaku saat disambung." },
+              { "q": "Saat berhenti pada تَوَّابًۢا, akhir kata dibaca...", "opsi": ["Panjang 2 harakat", "Dengan bunyi nun", "Dengan mim", "Dimatikan pada ب"], "sebab": "Tanwin fathah menjadi mad 'iwadh, 2 harakat." }
+            ]
+          },
+          {
+            "id": "w-tanda", "judul": "Tanda waqaf", "tujuan": "Memilih tempat berhenti dari tanda di mushaf.",
+            "kartu": [
+              { "judul": "مـ : wajib berhenti", "teks": "Waqaf lazim. Bila disambung, artinya bisa keliru.", "arab": "يَسْمَعُونَ ۘ", "ref": "6:36" },
+              { "judul": "قلى : lebih baik berhenti", "teks": "Boleh disambung, tetapi berhenti lebih utama.", "arab": "قَلِيلٌۭ ۗ", "ref": "18:22" },
+              { "judul": "ج : boleh berhenti atau lanjut", "teks": "Kedua pilihan sama baiknya.", "arab": "بِٱلْحَقِّ ۚ", "ref": "18:13" },
+              { "judul": "صلى : lebih baik lanjut", "teks": "Boleh berhenti, tetapi menyambung lebih utama.", "arab": "رَّبِّهِمْ ۖ", "ref": "2:5" },
+              { "judul": "Tiga titik : pilih salah satu", "teks": "Mu'anaqah. Bila sudah berhenti di titik pertama, jangan berhenti di titik kedua.", "arab": "لَا رَيْبَ ۛ فِيهِ ۛ", "ref": "2:2" },
+              { "judul": "لا : jangan berhenti", "teks": "Bila napas habis, berhentilah lalu ulangi dari kata sebelumnya. Tanda ini tidak dipakai di semua cetakan mushaf.", "arab": "طَيِّبِينَ ۙ", "ref": "16:32" }
+            ],
+            "soal": [
+              { "q": "Tanda صلى artinya apa?", "opsi": ["Lebih baik disambung", "Wajib berhenti", "Lebih baik berhenti", "Dilarang berhenti"], "sebab": "صلى singkatan dari al-washlu aula: menyambung lebih utama." },
+              { "q": "Pada لَا رَيْبَ ۛ فِيهِ ۛ, bagaimana cara berhentinya?", "opsi": ["Di salah satu titik saja", "Di kedua titik", "Tidak boleh berhenti", "Wajib di titik kedua"], "sebab": "Ini mu'anaqah. Berhenti hanya di salah satu tempat." },
+              { "q": "Tanda مـ artinya apa?", "opsi": ["Harus berhenti", "Boleh memilih", "Lebih baik lanjut", "Jangan berhenti"], "sebab": "مـ adalah waqaf lazim." }
+            ]
+          },
+          {
+            "id": "w-mulai", "judul": "Memulai dari hamzah washal", "tujuan": "Memilih harakat hamzah washal saat memulai bacaan.",
+            "kartu": [
+              { "judul": "Alif lam: fathah", "teks": "Saat memulai dari ٱلْـ, hamzah washal dibaca a.", "arab": "ٱلْحَمْدُ", "ref": "1:2" },
+              { "judul": "Kata kerja, huruf ketiga berdhammah: dhammah", "teks": "Hamzah washal dibaca u bila huruf ketiga kata kerjanya berdhammah asli.", "arab": "ٱعْبُدُوا۟", "ref": "2:21" },
+              { "judul": "Kata kerja, huruf ketiga lainnya: kasrah", "teks": "Hamzah washal dibaca i bila huruf ketiganya berfathah atau berkasrah.", "arab": "ٱهْدِنَا", "ref": "1:6" },
+              { "judul": "Dhammah yang tidak asli: tetap kasrah", "teks": "Pada ٱمْشُوا۟ dan ٱئْتُوا۟, dhammah huruf ketiga bukan asli. Hamzah dibaca i.", "arab": "ٱمْشُوا۟", "ref": "38:6" }
+            ],
+            "soal": [
+              { "q": "Saat memulai dari ٱهْدِنَا, hamzah dibaca apa?", "opsi": ["i", "a", "u", "Tidak dibaca"], "sebab": "Huruf ketiganya د berkasrah, sehingga hamzah washal berkasrah." },
+              { "q": "Saat memulai dari ٱعْبُدُوا۟, hamzah dibaca apa?", "opsi": ["u", "i", "a", "Tidak dibaca"], "sebab": "Huruf ketiganya ب berdhammah asli." },
+              { "q": "Saat memulai dari ٱلْحَمْدُ, hamzah dibaca apa?", "opsi": ["a", "i", "u", "Tidak dibaca"], "sebab": "Hamzah washal pada alif lam selalu berfathah." }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gharib",
+        "nama": "Bacaan gharib riwayat Hafs",
+        "pelajaran": [
+          {
+            "id": "g-saktah", "judul": "Saktah", "tujuan": "Berhenti sejenak tanpa mengambil napas di empat tempat.",
+            "kartu": [
+              { "judul": "Al-Kahf 1 dan 2", "teks": "Suara berhenti sekitar dua harakat, napas ditahan, lalu bacaan dilanjutkan. Tanwin pada عِوَجَا diganti alif.", "arab": "عِوَجَا ۜ", "ref": "18:1" },
+              { "judul": "Yasin 52", "teks": "Saktah pada مَّرْقَدِنَا memisahkan ucapan dua pihak.", "arab": "مَّرْقَدِنَا ۜ ۗ هَٰذَا", "ref": "36:52" },
+              { "judul": "Al-Qiyamah 27", "teks": "Karena saktah, nun pada مَنْ dibaca jelas dan tidak melebur ke ra.", "arab": "مَنْ ۜ رَاقٍۢ", "ref": "75:27" },
+              { "judul": "Al-Muthaffifin 14", "teks": "Karena saktah, lam pada بَلْ dibaca jelas dan tidak melebur ke ra.", "arab": "بَلْ ۜ رَانَ", "ref": "83:14" }
+            ],
+            "soal": [
+              { "q": "Apa beda saktah dan waqaf?", "opsi": ["Saktah tanpa mengambil napas", "Saktah lebih lama", "Saktah hanya di akhir ayat", "Tidak ada bedanya"], "sebab": "Pada saktah suara berhenti sejenak, tetapi napas tidak diambil." },
+              { "q": "Mengapa nun pada مَنْ ۜ رَاقٍۢ tidak dilebur?", "opsi": ["Karena ada saktah di antaranya", "Karena ra bukan huruf idgham", "Karena satu kata", "Karena nun bertasydid"], "sebab": "Saktah memisahkan kedua huruf, sehingga idgham tidak terjadi." },
+              { "q": "Bagaimana membaca akhir kata عِوَجَا saat saktah?", "opsi": ["Panjang 2 harakat tanpa bunyi nun", "Dengan bunyi nun yang jelas", "Dengan dengung", "Huruf jim dimatikan"], "sebab": "Tanwin fathah diganti alif, lalu suara berhenti sejenak tanpa mengambil napas." }
+            ]
+          },
+          {
+            "id": "g-khusus", "judul": "Imalah, isymam, tashil", "tujuan": "Mengenali tiga bacaan yang hanya muncul sekali.",
+            "kartu": [
+              { "judul": "Imalah: Hud 41", "teks": "Fathah dicondongkan ke kasrah sehingga bunyinya seperti e pada kata sate. Ra dibaca tipis.", "arab": "مَجْر۪ىٰهَا", "ref": "11:41", "kamera": "side" },
+              { "judul": "Isymam: Yusuf 11", "teks": "Bibir membulat seperti dhammah saat mendengungkan nun, tanpa suara u. Isymam hanya terlihat, tidak terdengar.", "arab": "تَأْمَ۫نَّا", "ref": "12:11", "kamera": "front", "utuh": true },
+              { "judul": "Tashil: Fushshilat 44", "teks": "Hamzah kedua dilunakkan, antara hamzah dan alif. Tenggorokan menyempit tanpa menutup rapat.", "arab": "ءَا۬عْجَمِىٌّۭ", "ref": "41:44" }
+            ],
+            "soal": [
+              { "q": "Bacaan mana yang hanya terlihat di bibir?", "opsi": ["Isymam", "Imalah", "Tashil", "Saktah"], "sebab": "Isymam adalah isyarat bibir membulat tanpa suara." },
+              { "q": "Pada مَجْر۪ىٰهَا, ra dibaca bagaimana?", "opsi": ["Tipis dan condong ke e", "Tebal", "Dipantulkan", "Didengungkan"], "sebab": "Imalah mencondongkan fathah ke kasrah, sehingga ra menjadi tipis." },
+              { "q": "Apa yang dilakukan pada hamzah kedua saat tashil?", "opsi": ["Dilunakkan antara hamzah dan alif", "Dibuang", "Dibaca sangat jelas", "Diganti ya"], "sebab": "Tashil membaca hamzah di antara hamzah dan huruf mad yang sejenis harakatnya." }
+            ]
+          },
+          {
+            "id": "g-tulisan", "judul": "Tulisan yang berbeda dari bacaan", "tujuan": "Membaca kata yang tulisannya tidak sama dengan bunyinya.",
+            "kartu": [
+              { "judul": "Alif yang hilang saat disambung", "teks": "Pada أَنَا۠ alif tidak dibaca saat disambung, dan dibaca 2 harakat saat berhenti.", "arab": "أَنَا۠ عَابِدٌۭ", "ref": "109:4" },
+              { "judul": "Shad dibaca sin", "teks": "Sin kecil di atas shad berarti dibaca س.", "arab": "وَيَبْصُۜطُ", "ref": "2:245" },
+              { "judul": "Waw yang tidak dibaca", "teks": "Waw pada أُو۟لَٰٓئِكَ hanya tulisan. Hamzahnya pendek.", "arab": "أُو۟لَٰٓئِكَ", "ref": "2:5" }
+            ],
+            "soal": [
+              { "q": "Saat disambung, أَنَا۠ dibaca bagaimana?", "opsi": ["Ana, pendek", "Anā, 2 harakat", "Anā, 4 harakat", "An"], "sebab": "Alifnya hanya dibaca saat berhenti." },
+              { "q": "Pada وَيَبْصُۜطُ, huruf ص dibaca apa?", "opsi": ["س", "ص", "ز", "ض"], "sebab": "Sin kecil di atas shad menandakan bacaan sin pada riwayat Hafs jalur Syathibiyyah." },
+              {"q": "Hamzah pada أُو۟لَٰٓئِكَ dibaca bagaimana?", "opsi": ["Pendek, wawnya tidak dibaca", "Panjang 2 harakat", "Panjang 4 harakat", "Tidak dibaca"], "sebab": "Waw di sini hanya tulisan. Yang panjang adalah lam sesudahnya."}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tingkatan",
+        "nama": "Tingkatan bacaan",
+        "pelajaran": [
+          {
+            "id": "k-ghunnah", "judul": "Tingkatan dengung", "tujuan": "Mengurutkan kuatnya dengung.",
+            "kartu": [
+              { "judul": "Paling sempurna: bertasydid", "teks": "Nun dan mim bertasydid, juga idgham dengan dengung, mendapat dengung terkuat.", "arab": "إِنَّ", "ref": "103:2" },
+              { "judul": "Kedua: disamarkan", "teks": "Ikhfa dan iqlab mendengung dua harakat, dengan lidah atau bibir tidak ditekan.", "arab": "مِن شَرِّ", "ref": "113:2" },
+              { "judul": "Ketiga: mati dan jelas", "teks": "Nun dan mim yang dibaca izhar hanya menyimpan sisa dengung, tidak ditahan.", "arab": "أَنْعَمْتَ", "ref": "1:7" },
+              { "judul": "Keempat: berharakat", "teks": "Nun dan mim berharakat memiliki dengung paling sedikit.", "arab": "نَعْبُدُ", "ref": "1:5" }
+            ],
+            "soal": [
+              { "q": "Urutan dengung dari yang terkuat?", "opsi": ["Bertasydid, disamarkan, izhar, berharakat", "Izhar, bertasydid, berharakat, disamarkan", "Berharakat, izhar, disamarkan, bertasydid", "Disamarkan, bertasydid, berharakat, izhar"], "sebab": "Dengung terkuat pada huruf bertasydid, lalu ikhfa, lalu izhar, dan paling lemah pada huruf berharakat." },
+              { "q": "Apakah nun izhar punya dengung?", "opsi": ["Ada sisa dengung, tetapi tidak ditahan", "Tidak ada sama sekali", "Dua harakat", "Empat harakat"], "sebab": "Dengung adalah sifat asli nun dan mim, tetapi pada izhar tidak ditahan." },
+              {"q": "Berapa lama dengung ikhfa ditahan?", "opsi": ["2 harakat", "1 harakat", "4 harakat", "6 harakat"], "sebab": "Ikhfa dan iqlab ditahan dua harakat."}
+            ]
+          },
+          {
+            "id": "k-mad", "judul": "Tingkatan mad", "tujuan": "Memilih mad yang lebih kuat bila dua sebab bertemu.",
+            "kartu": [
+              { "judul": "Urutan kekuatan", "teks": "Dari yang terkuat: mad lazim, mad wajib muttashil, mad 'aridh, mad jaiz munfashil, lalu mad badal.", "arab": "ٱلضَّآلِّينَ", "ref": "1:7" },
+              { "judul": "Dua sebab pada satu huruf", "teks": "Pada ءَآمِّينَ, alif didahului hamzah (badal) dan diikuti tasydid (lazim). Yang dipakai adalah yang terkuat: 6 harakat.", "arab": "ءَآمِّينَ", "ref": "5:2" },
+              { "judul": "Berhenti pada mad wajib", "teks": "Saat berhenti pada ٱلسَّمَآءِ, panjangnya 4 atau 5 harakat, dan boleh 6 karena sukun mendatang. Tidak boleh kurang dari 4.", "arab": "ٱلسَّمَآءِ", "ref": "2:19" }
+            ],
+            "soal": [
+              { "q": "Mad mana yang paling kuat?", "opsi": ["Mad lazim", "Mad badal", "Mad 'aridh", "Mad jaiz"], "sebab": "Mad lazim selalu 6 harakat dan mengalahkan sebab lain." },
+              { "q": "ءَآمِّينَ dibaca berapa harakat pada alifnya?", "opsi": ["6 harakat", "2 harakat", "4 harakat", "5 harakat"], "sebab": "Mad lazim lebih kuat daripada mad badal, sehingga dibaca 6 harakat." },
+              { "q": "Berhenti pada ٱلسَّمَآءِ, panjang mana yang tidak boleh?", "opsi": ["2 harakat", "4 harakat", "5 harakat", "6 harakat"], "sebab": "Mad wajib tidak boleh kurang dari 4 harakat, juga saat berhenti." }
+            ]
+          },
+          { "id": "k-terapan", "judul": "Terapkan pada surah pendek", "tujuan": "Membaca Al-Falaq dengan semua hukum yang sudah dipelajari.", "ayat": [113, 1, 5] }
+        ]
+      }
+    ]
+  }
+]

@@ -1,39 +1,74 @@
+import { ArrowRight } from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Ar, LetterGrid } from '../components/common'
-import { letters } from '../content'
+import { Bidi } from '../components/common'
+import { kurikulum, pelajaranOf } from '../content/kurikulum'
+import { useProgres } from '../content/progres'
+import { buildSequence } from '../engine/sequence'
 import { buildSpec } from '../engine/spec'
-import { useApp } from '../store'
 import { ViewerController } from '../viewer/controller'
-import Viewer2D from '../viewer/Viewer2D'
+import Viewer from '../viewer/Viewer'
 
 const ENTRIES = [
-  { to: '/makhraj', num: '17', title: 'Makharijul huruf', desc: '5 area, 17 titik keluarnya huruf' },
-  { to: '/sifat', num: '18', title: 'Sifat huruf', desc: "Hams, jahr, isti'la, qalqalah… lewat visual" },
-  { to: '/bandingkan', num: '2×', title: 'Bandingkan', desc: 'س vs ص, ح vs ه, ra tebal vs tipis' },
-  { to: '/tafkhim', num: 'ر', title: 'Tebal & tipis', desc: 'Ra, lam jalalah, alif mad' },
-  { to: '/kuis', num: '?', title: 'Kuis singkat', desc: '5 soal: makhraj, audio, sifat' },
+  { to: '/ayat', title: 'Ayat interaktif', desc: 'Ketuk kata, lihat hukum dan geraknya' },
+  { to: '/hukum', title: 'Hukum tajwid', desc: '34 hukum dengan contoh ayat' },
+  { to: '/huruf', title: 'Huruf dan makhraj', desc: '28 huruf dari 17 tempat keluar' },
+  { to: '/latihan', title: 'Latihan', desc: 'Mengulang materi yang mulai lupa' },
 ]
 
 export default function Home() {
-  const learned = useApp((s) => s.learned.length)
-  // ilustrasi ringan (2D) agar halaman pertama cepat interaktif; model 3D dimuat saat membuka huruf
-  const preview = useMemo(() => {
-    const c = new ViewerController()
-    c.timeline.seek(1.7)
-    return { c, spec: buildSpec('qof') }
-  }, [])
+  const p = useProgres()
+  const controller = useMemo(() => new ViewerController(), [])
+  const demo = useMemo(() => ({ seq: buildSequence('مِن شَرِّ مَا خَلَقَ'), spec: buildSpec('hamzah') }), [])
   return (
     <div className="page ws ws--home">
       <section className="home__intro">
-        <h1>Lihat apa yang terjadi di dalam mulut saat membaca huruf hijaiyah</h1>
-        <p className="muted">
-          Model 3D mulut, tenggorokan, dan hidung — bisa diputar, diperbesar, dan diperlambat. {learned > 0 ? `${learned}/${letters.length} huruf sudah dipelajari.` : 'Progres tersimpan di perangkat ini.'}
-        </p>
-        <nav className="entries" aria-label="Mulai belajar">
+        <h1>Belajar tajwid dengan melihat gerak lidah, bibir, dan udara</h1>
+        <div className="lanjut card">
+          {p.berikut ? (
+            <>
+              <span className="muted small num">
+                {p.jumlah === 0 ? 'Mulai dari sini' : `${p.jumlah} dari ${p.total} pelajaran selesai`} · {p.tingkat.nama}
+              </span>
+              <strong>
+                <Bidi text={p.berikut.judul} />
+              </strong>
+              <span className="muted small">
+                <Bidi text={p.berikut.tujuan} />
+              </span>
+              <Link className="btn btn--lg" to={`/belajar/${p.berikut.id}`}>
+                {p.jumlah === 0 ? 'Mulai belajar' : 'Lanjutkan'} <ArrowRight size={15} />
+              </Link>
+            </>
+          ) : (
+            <>
+              <strong>Semua {p.total} pelajaran selesai</strong>
+              <Link className="btn btn--lg" to="/latihan">
+                Jaga hafalan dengan latihan ulang
+              </Link>
+            </>
+          )}
+        </div>
+        <Link to="/belajar" className="tangga" aria-label="Buka jalur belajar">
+          {kurikulum.map((t) => {
+            const l = pelajaranOf(t)
+            const n = l.filter((x) => p.selesai(x.id)).length
+            return (
+              <span key={t.id} className="tangga__item">
+                <strong>{t.nama}</strong>
+                <span className="tangga__bar">
+                  <span style={{ width: `${(n / l.length) * 100}%` }} />
+                </span>
+                <span className="muted small num">
+                  {n}/{l.length}
+                </span>
+              </span>
+            )
+          })}
+        </Link>
+        <nav className="entries" aria-label="Materi lain">
           {ENTRIES.map((e) => (
             <Link key={e.to} to={e.to} className="entry">
-              <span className="entry__num">{e.num}</span>
               <span>
                 <strong>{e.title}</strong>
                 <span className="entry__desc">{e.desc}</span>
@@ -41,16 +76,9 @@ export default function Home() {
             </Link>
           ))}
         </nav>
-        <Link to="/huruf/qof" className="home__art" aria-label="Buka kartu huruf Qof">
-          <Viewer2D spec={preview.spec} controller={preview.c} hideLabels />
-          <span className="home__caption">
-            <Ar className="ar--inline">أَقْ</Ar> pangkal lidah menyentuh langit-langit lunak
-          </span>
-        </Link>
       </section>
-      <section className="home__grid" aria-label="Pilih huruf">
-        <div className="rail__h">Pilih huruf untuk membuka kartunya</div>
-        <LetterGrid cols={7} />
+      <section className="ws__main home__stage">
+        <Viewer spec={demo.spec} seq={demo.seq} controller={controller} autoPlay compact voice={false} />
       </section>
     </div>
   )

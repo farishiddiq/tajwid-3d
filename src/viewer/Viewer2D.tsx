@@ -5,6 +5,7 @@ import { FX, ORGAN_COLORS } from '../anatomy/palette'
 import { tongueOutline } from '../anatomy/pose'
 import { palateYAt, PROFILE, type V2 } from '../anatomy/shapes'
 import { computeFrame } from '../engine/frame'
+import { computeSequenceFrame, type Sequence } from '../engine/sequence'
 import type { AnimSpec } from '../engine/spec'
 import { useApp } from '../store'
 import type { ViewerController } from './controller'
@@ -22,12 +23,13 @@ function star(cx: number, cy: number, r1: number, r2: number) {
   return pathOf(pts)
 }
 
-export default function Viewer2D({ spec, controller, hideLabels, markers, onMarker }: { spec: AnimSpec; controller: ViewerController; hideLabels?: boolean; markers?: Marker[]; onMarker?: (id: number) => void }) {
+export default function Viewer2D({ spec: base, seq = null, controller, hideLabels, markers, onMarker }: { spec: AnimSpec; seq?: Sequence | null; controller: ViewerController; hideLabels?: boolean; markers?: Marker[]; onMarker?: (id: number) => void }) {
   const [t, setT] = useState(controller.timeline.state.t)
   useEffect(() => controller.timeline.subscribe((s) => setT(s.t)), [controller])
   const organs = useApp((s) => s.organs)
   const skinOpacity = useApp((s) => s.skinOpacity)
-  const f = useMemo(() => computeFrame(spec, t), [spec, t])
+  const f = useMemo(() => (seq ? computeSequenceFrame(seq, t) : computeFrame(base, t)), [base, seq, t])
+  const spec = f.spec
   const p = f.pose
   const tongue = pathOf(tongueOutline(p, 5))
   const velumDeg = (p.velum * PROFILE.velumLowered * 180) / Math.PI
@@ -50,7 +52,7 @@ export default function Viewer2D({ spec, controller, hideLabels, markers, onMark
     <svg className="viewer2d" viewBox="-2.1 -3.5 7.8 7.4" role="img" aria-label={`Ilustrasi 2D potongan samping: ${spec.contactLabel}`}>
       <g transform="scale(1,-1)">
         {organs.skin && skinOpacity > 0.01 && <path d={pathOf(PROFILE.skin)} fill={ORGAN_COLORS.skin} opacity={Math.max(0.25, skinOpacity)} />}
-        {organs.nasal && <path d={pathOf(PROFILE.nasal)} fill={ORGAN_COLORS.nasal} opacity={spec.nasal && f.phase !== 'release' ? 0.35 + 0.3 * g : 0.25} />}
+        {organs.nasal && <path d={pathOf(PROFILE.nasal)} fill={ORGAN_COLORS.nasal} opacity={0.25 + 0.35 * f.nasalAmount} />}
         {organs.throat && (
           <>
             <path d={pathOf(PROFILE.pharynx)} fill={ORGAN_COLORS.throat} />
@@ -78,14 +80,14 @@ export default function Viewer2D({ spec, controller, hideLabels, markers, onMark
         {organs.tongue && <path d={tongue} fill={ORGAN_COLORS.tongue} stroke="#a83347" strokeWidth={0.02} />}
 
         {ithbaqPath && f.phase === 'contact' && f.layers.contact && <path d={ithbaqPath} stroke={FX.contact} strokeWidth={0.09} fill="none" strokeLinecap="round" opacity={0.85 * g} />}
-        {spec.tafkhim && f.t > 0.6 && f.phase !== 'release' && f.layers.extras && (
+        {spec.tafkhim && (seq ? f.w > 0.3 : f.t > 0.6) && f.phase !== 'release' && f.layers.extras && (
           <g transform={`translate(${p.tongue.dorsumBack[0] - 0.2} ${p.tongue.dorsumBack[1] - 0.75})`} fill={FX.raise}>
             <rect x={-0.035} y={0} width={0.07} height={0.5} />
             <path d="M-0.1,0.5 L0.1,0.5 L0,0.72 Z" />
           </g>
         )}
         {f.breath.map((b, i) => (
-          <circle key={i} cx={b.x} cy={b.y} r={0.05} fill={f.nasalBreath ? FX.nasal : FX.breath} opacity={b.a} />
+          <circle key={i} cx={b.x} cy={b.y} r={0.05} fill={b.n ? FX.nasal : FX.breath} opacity={b.a} />
         ))}
         {f.jet.map((b, i) => (
           <circle key={`j${i}`} cx={b.x} cy={b.y} r={0.025} fill={FX.jet} opacity={b.a} />

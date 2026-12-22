@@ -3,11 +3,15 @@ import { useEffect } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import AboutPage from './pages/About'
+import AyatPage from './pages/Ayat'
+import BelajarPage from './pages/Belajar'
 import ComparePage from './pages/Compare'
 import Home from './pages/Home'
+import HukumPage from './pages/Hukum'
 import { LetterPage, LettersIndex } from './pages/Letters'
 import MakhrajPage from './pages/Makhraj'
-import QuizPage from './pages/Quiz'
+import PelajaranPage, { TesTingkatPage } from './pages/Pelajaran'
+import LatihanPage from './pages/Quiz'
 import SifatPage from './pages/Sifat'
 import TafkhimPage from './pages/Tafkhim'
 
@@ -35,7 +39,15 @@ export default function App() {
           <Route path="sifat/:id" element={<SifatPage />} />
           <Route path="bandingkan" element={<ComparePage />} />
           <Route path="tafkhim" element={<TafkhimPage />} />
-          <Route path="kuis" element={<QuizPage />} />
+          <Route path="belajar" element={<BelajarPage />} />
+          <Route path="belajar/tes/:tingkat" element={<TesTingkatPage />} />
+          <Route path="belajar/:id" element={<PelajaranPage />} />
+          <Route path="ayat" element={<AyatPage />} />
+          <Route path="ayat/:surah/:ayat" element={<AyatPage />} />
+          <Route path="hukum" element={<HukumPage />} />
+          <Route path="hukum/:id" element={<HukumPage />} />
+          <Route path="latihan" element={<LatihanPage />} />
+          <Route path="kuis" element={<LatihanPage />} />
           <Route path="tentang" element={<AboutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

@@ -1,7 +1,8 @@
 // Menghitung keadaan animasi pada waktu t secara deterministik (bisa digeser maju/mundur dan diperlambat).
 // Hasilnya dipakai oleh renderer 3D maupun 2D.
 import { blendPose, NEUTRAL, type Pose } from '../anatomy/pose'
-import { AIR_PATH_NASAL, AIR_PATH_ORAL, type V2 } from '../anatomy/shapes'
+import type { V2 } from '../anatomy/shapes'
+import { NASAL, oralPath, type Path } from './airflow'
 import type { AnimSpec } from './spec'
 import { DURATION, PHASES, phaseAt, type PhaseId } from './timeline'
 
@@ -11,8 +12,8 @@ const ease = (x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-export interface Particle { x: number; y: number; z: number; a: number }
-export interface Wave { x: number; y: number; angle: number; a: number; scale: number }
+export interface Particle { x: number; y: number; z: number; a: number; /** lewat hidung */ n?: boolean }
+export interface Wave { x: number; y: number; angle: number; a: number; scale: number; n?: boolean }
 
 export interface Layers {
   breath: boolean
@@ -22,8 +23,25 @@ export interface Layers {
   extras: boolean
 }
 
+/** Pita aliran udara: kekuatan di sepanjang jalur (0..1). */
+export interface Stream {
+  path: Path
+  /** jarak tempuh aliran, untuk menggerakkan garis alir */
+  travel: number
+  /** kekuatan sebelum & sesudah titik sentuh */
+  before: number
+  after: number
+  sContact: number
+}
+
 export interface Frame {
   t: number
+  /** huruf/bunyi yang sedang aktif (pada rangkaian berganti-ganti) */
+  spec: AnimSpec
+  /** 0..1 aliran ke rongga hidung */
+  nasalAmount: number
+  oral: Stream | null
+  nasal: Stream | null
   phase: PhaseId
   pose: Pose
   /** bobot neutral → target (termasuk pantulan qalqalah); dipakai untuk morph target model artist */
@@ -40,47 +58,9 @@ export interface Frame {
   istithalahX: number | null
   airActive: boolean
   layers: Layers
+  /** label titik makhraj ditahan pada bunyi yang terlalu singkat untuk dibaca */
+  labelOn?: boolean
 }
-
-// ---------- jalur ----------
-class Path {
-  pts: V2[]
-  cum: number[]
-  length: number
-  constructor(pts: V2[]) {
-    this.pts = pts
-    this.cum = [0]
-    for (let i = 1; i < pts.length; i++) this.cum.push(this.cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
-    this.length = this.cum[this.cum.length - 1]
-  }
-  at(s: number): { p: V2; angle: number } {
-    const d = clamp01(s) * this.length
-    let i = 1
-    while (i < this.cum.length - 1 && this.cum[i] < d) i++
-    const seg = this.cum[i] - this.cum[i - 1] || 1
-    const u = (d - this.cum[i - 1]) / seg
-    const a = this.pts[i - 1]
-    const b = this.pts[i]
-    return { p: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], angle: Math.atan2(b[1] - a[1], b[0] - a[0]) }
-  }
-  nearest(q: V2): number {
-    let best = 0
-    let bestD = Infinity
-    for (let k = 0; k <= 200; k++) {
-      const s = k / 200
-      const { p } = this.at(s)
-      const d = Math.hypot(p[0] - q[0], p[1] - q[1])
-      if (d < bestD) {
-        bestD = d
-        best = s
-      }
-    }
-    return best
-  }
-}
-
-export const ORAL = new Path(AIR_PATH_ORAL)
-export const NASAL = new Path(AIR_PATH_NASAL)
 
 /** Udara mulai mengalir saat vokal hamzah pembuka (أَ) diucapkan. */
 const AIR_START = 0.4
@@ -108,17 +88,6 @@ export function layersFor(spec: AnimSpec): Layers {
     default:
       return { ...all, sound: false }
   }
-}
-
-const contactCache = new Map<string, { sOral: number; sNasal: number }>()
-function contactS(spec: AnimSpec) {
-  let c = contactCache.get(spec.key)
-  if (!c) {
-    const p: V2 = [spec.contactPoint[0], spec.contactPoint[1]]
-    c = { sOral: ORAL.nearest(p), sNasal: NASAL.nearest(p) }
-    contactCache.set(spec.key, c)
-  }
-  return c
 }
 
 export function computeFrame(spec: AnimSpec, t: number): Frame {
@@ -158,7 +127,10 @@ export function computeFrame(spec: AnimSpec, t: number): Frame {
 
   const glow = phase === 'prep' ? ease((t - 0.65) / 0.35) * 0.6 : phase === 'contact' ? 1 : 1 - ease((t - release.start) / 0.6)
   const airActive = t >= AIR_START
-  const { sOral, sNasal } = contactS(spec)
+  const ORAL = oralPath(pose)
+  const cp: V2 = [spec.contactPoint[0], spec.contactPoint[1]]
+  const sOral = ORAL.nearest(cp)
+  const sNasal = NASAL.nearest(cp)
   const nasalNow = spec.nasal && phase !== 'release'
   const path = nasalNow ? NASAL : ORAL
   const sContact = sOral
@@ -184,7 +156,7 @@ export function computeFrame(spec: AnimSpec, t: number): Frame {
       }
       if (spec.lateral && !nasalNow && Math.abs(s - sOral) < 0.08) jz -= 0.8 * (1 - Math.abs(s - sOral) / 0.08)
       const fade = s > 0.93 ? (1 - s) / 0.07 : 1
-      breath.push({ x: p[0], y: p[1] + jy, z: jz, a: 0.9 * fade })
+      breath.push({ x: p[0], y: p[1] + jy, z: jz, a: 0.9 * fade, n: nasalNow })
     }
   }
 
@@ -210,7 +182,7 @@ export function computeFrame(spec: AnimSpec, t: number): Frame {
         }
       }
       if (s > 0.94) a *= (1 - s) / 0.06
-      waves.push({ x: p[0], y: p[1], angle, a, scale })
+      waves.push({ x: p[0], y: p[1], angle, a, scale, n: nasal })
     }
   }
 
@@ -227,7 +199,14 @@ export function computeFrame(spec: AnimSpec, t: number): Frame {
   const ripple = spec.qalqalah && phase === 'release' ? clamp01((t - release.start) / 0.5) : 0
   const istithalahX = spec.istithalah && phase === 'contact' ? 0.8 + 2.0 * ((t - contact.start) / (contact.end - contact.start)) : null
 
+  const flow = airActive && layers.breath ? ease((t - AIR_START) / 0.4) * (phase === 'release' ? 1 - 0.7 * ease((t - release.start) / 0.8) : 1) : 0
+  const travel = Math.max(0, t - AIR_START) * 0.8
+  const shut = phase === 'contact' && (blockedBreath || (spec.sound === 'syiddah' && spec.contact === 'closure'))
+  const oral: Stream | null = nasalNow ? null : { path: ORAL, travel: shut ? (contact.start - AIR_START) * 0.8 : travel, before: flow, after: shut ? 0 : flow, sContact }
+  const nasalStream: Stream | null = nasalNow ? { path: NASAL, travel, before: flow, after: flow, sContact: 1 } : null
+
   return {
+    spec, nasalAmount: nasalNow ? glow : 0, oral, nasal: nasalStream,
     t, phase, pose, w, glow, breath, nasalBreath: nasalNow, waves, jet, foldClosure, vibrating, ripple, istithalahX, airActive, layers,
   }
 }

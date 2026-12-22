@@ -8,7 +8,7 @@ import { LegendPanel } from '../viewer/Viewer'
 type Tab = 'status' | 'setelan' | 'kode' | 'pintasan'
 
 export default function AboutPage() {
-  const { allowTts, setAllowTts, showTranslit, setShowTranslit, defaultSpeed, setDefaultSpeed, renderMode, setRenderMode } = useApp()
+  const { showTranslit, setShowTranslit, defaultSpeed, setDefaultSpeed, bukaSemua, setBukaSemua, renderMode, setRenderMode } = useApp()
   const [tab, setTab] = useState<Tab>('status')
   return (
     <div className="page">
@@ -36,7 +36,8 @@ export default function AboutPage() {
               <li>Riwayat Hafs 'an 'Ashim; pembagian 17 makhraj menurut Imam Ibnul Jazari (Matan Al-Jazariyah).</li>
               <li>Setiap animasi, teks, contoh ayat, dan audio wajib di-review ustadz bersanad sebelum dirilis.</li>
               <li>Model anatomi sengaja disederhanakan agar mudah dipahami — bukan simulasi medis.</li>
-              <li>Audio: rekaman qari bersanad belum tersedia. Sementara, jika perangkat punya suara Arab, dipakai suara sintetis yang ditandai jelas.</li>
+              <li>Suara dan rekam bacaan adalah fitur berbayar yang belum dibuka. Contoh bacaan disampaikan langsung oleh guru.</li>
+              <li>Teks Al-Qur'an: Tanzil Uthmani (tanzil.net), dicocokkan huruf demi huruf.</li>
               <li>Rujukan: Matan Al-Jazariyah dan syarahnya; buku tajwid standar yang dipakai di Indonesia.</li>
             </ul>
             <p className="note">{makhrajNote}</p>
@@ -45,7 +46,7 @@ export default function AboutPage() {
         {tab === 'setelan' && (
           <div className="settings">
             <label className="check">
-              <input type="checkbox" checked={allowTts} onChange={(e) => setAllowTts(e.target.checked)} /> Pakai suara sintetis saat rekaman qari belum ada
+              <input type="checkbox" checked={bukaSemua} onChange={(e) => setBukaSemua(e.target.checked)} /> Buka semua pelajaran tanpa urutan (untuk guru)
             </label>
             <label className="check">
               <input type="checkbox" checked={showTranslit} onChange={(e) => setShowTranslit(e.target.checked)} /> Tampilkan transliterasi Latin
@@ -69,7 +70,7 @@ export default function AboutPage() {
             <button
               className="btn btn--ghost"
               onClick={() => {
-                if (confirm('Hapus progres belajar dan riwayat kuis di perangkat ini?')) useApp.setState({ learned: [], quizHistory: [] })
+                if (confirm('Hapus progres belajar dan riwayat kuis di perangkat ini?')) useApp.getState().hapusProgres()
               }}
             >
               Hapus progres di perangkat ini

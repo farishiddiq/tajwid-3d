@@ -1,13 +1,16 @@
-import { ArrowCounterClockwise, CameraRotate, Cube, Info, Pause, Play, Repeat, Scissors, SpeakerSlash } from '@phosphor-icons/react'
-import { Component, lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { ArrowCounterClockwise, CameraRotate, Cube, Info, Pause, Play, Repeat, Scissors } from '@phosphor-icons/react'
+import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LEGEND, FX } from '../anatomy/palette'
 import { ORGANS } from '../anatomy/shapes'
-import { config, type Harakat } from '../content'
-import { audioSource, loadManifest, playSyllable, stopAudio } from '../engine/audio'
+import Berbayar from '../components/Berbayar'
+import { getHukum } from '../content/hukum'
+import { describeSequence, stepAt, type Sequence } from '../engine/sequence'
 import { describeSpec, type AnimSpec } from '../engine/spec'
-import { DURATION, PHASES, SPEEDS, phaseAt, type Timeline } from '../engine/timeline'
+import { DURATION, LETTER_SEGMENTS, SPEEDS, phaseAt, type Timeline } from '../engine/timeline'
 import { useApp } from '../store'
 import { CAMERA_PRESETS, DEFAULT_PRESET, type CameraPreset, type CameraSync, type ViewerController } from './controller'
+import ReadingBar from './ReadingBar'
+import { useTimelineState } from './useTimelineState'
 import Viewer2D from './Viewer2D'
 import type { Marker } from './three/Viewer3D'
 
@@ -25,13 +28,6 @@ export function hasWebGL(): boolean {
   return webglOk
 }
 
-export function useTimelineState(tl: Timeline) {
-  return useSyncExternalStore(
-    (cb) => tl.subscribe(cb),
-    () => tl.state,
-  )
-}
-
 class GLBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -45,7 +41,14 @@ class GLBoundary extends Component<{ fallback: ReactNode; children: ReactNode },
 export interface ViewerProps {
   spec: AnimSpec
   controller: ViewerController
-  audio?: { letterId: string; harakat: Harakat; text: string } | null
+  /** rangkaian huruf (suku kata, kata, ayat); menggantikan animasi satu huruf */
+  seq?: Sequence | null
+  /** sudut kamera awal untuk materi ini */
+  camera?: CameraPreset
+  /** memaksa kepala utuh / potongan untuk materi ini */
+  cutOverride?: boolean | null
+  /** tanda "Suara · Berbayar" */
+  voice?: boolean
   autoPlay?: boolean
   hideLabels?: boolean
   markers?: Marker[]
@@ -57,55 +60,42 @@ export interface ViewerProps {
   controls?: boolean
 }
 
-export default function Viewer({ spec, controller, audio, autoPlay, hideLabels, markers, onMarker, sync, compact, keyboard, title, controls = true }: ViewerProps) {
+export default function Viewer({ spec, seq = null, camera, cutOverride = null, voice = true, controller, autoPlay, hideLabels, markers, onMarker, sync, compact, keyboard, title, controls = true }: ViewerProps) {
   const renderMode = useApp((s) => s.renderMode)
-  const allowTts = useApp((s) => s.allowTts)
   const defaultSpeed = useApp((s) => s.defaultSpeed)
-  const cut = useApp((s) => s.cut)
-  const setCut = useApp((s) => s.setCut)
+  const userCut = useApp((s) => s.cut)
+  const setUserCut = useApp((s) => s.setCut)
+  const [forced, setForced] = useState<boolean | null>(cutOverride)
+  const cut = forced ?? userCut
+  const setCut = (v: boolean) => {
+    setForced(null)
+    setUserCut(v)
+  }
   const use3D = renderMode === '3d' || (renderMode === 'auto' && hasWebGL())
   const [panel, setPanel] = useState<'none' | 'layers' | 'legend' | 'alt'>('none')
-  const [audioNote, setAudioNote] = useState<string | null>(null)
+  const playKey = seq?.key ?? spec.key
 
   useEffect(() => {
     controller.timeline.setSpeed(defaultSpeed)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller])
 
-  // putar otomatis sekali saat huruf berganti
+  useEffect(() => setForced(cutOverride), [cutOverride, playKey])
+
   useEffect(() => {
-    if (autoPlay) {
-      const id = setTimeout(() => controller.timeline.restart(), 250)
-      return () => clearTimeout(id)
-    }
+    if (camera) controller.setPreset(camera)
+  }, [camera, controller, playKey])
+
+  // isi garis waktu mengikuti materi, lalu putar otomatis sekali saat materi berganti
+  useEffect(() => {
+    if (seq) controller.timeline.configure(seq.duration, seq.segments)
+    else controller.timeline.configure(DURATION, LETTER_SEGMENTS)
     controller.timeline.seek(0)
-  }, [spec.key, autoPlay, controller])
-
-  // sinkron audio: mulai saat timeline melewati offset, ikut kecepatan
-  useEffect(() => {
-    if (!audio) return
-    void loadManifest()
-    const offset = config.audioOffsetSeconds
-    const unsub = controller.timeline.subscribe((s, prevT) => {
-      if (s.playing && prevT <= offset && s.t > offset) {
-        const src = playSyllable({ ...audio, rate: s.speed, allowTts })
-        setAudioNote(src === 'tts' ? 'Suara sintetis sementara — rekaman qari belum tersedia.' : src === 'none' ? 'Audio qari belum tersedia untuk huruf ini.' : null)
-      }
-      if (!s.playing && s.t < DURATION) stopAudio()
-    })
-    return () => {
-      unsub()
-      stopAudio()
-    }
-  }, [audio, controller, allowTts])
-
-  useEffect(() => {
-    if (!audio) return
-    void loadManifest().then(() => {
-      const src = audioSource(audio.letterId, audio.harakat, allowTts)
-      setAudioNote(src === 'tts' ? 'Suara sintetis sementara — rekaman qari belum tersedia.' : src === 'none' ? 'Audio qari belum tersedia untuk huruf ini.' : null)
-    })
-  }, [audio, allowTts])
+    if (!autoPlay) return
+    const id = setTimeout(() => controller.timeline.restart(), 350)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playKey, autoPlay, controller])
 
   // pintasan keyboard (mode guru)
   useEffect(() => {
@@ -166,8 +156,8 @@ export default function Viewer({ spec, controller, audio, autoPlay, hideLabels, 
     return () => window.removeEventListener('keydown', onKey)
   }, [keyboard, controller])
 
-  const description = useMemo(() => describeSpec(spec), [spec])
-  const fallback = <Viewer2D spec={spec} controller={controller} hideLabels={hideLabels} markers={markers} onMarker={onMarker} />
+  const description = useMemo(() => (seq ? describeSequence(seq) : describeSpec(spec)), [spec, seq])
+  const fallback = <Viewer2D spec={spec} seq={seq} controller={controller} hideLabels={hideLabels} markers={markers} onMarker={onMarker} />
 
   return (
     <div className={`viewer${compact ? ' viewer--compact' : ''}`}>
@@ -175,7 +165,7 @@ export default function Viewer({ spec, controller, audio, autoPlay, hideLabels, 
         {use3D ? (
           <GLBoundary fallback={fallback}>
             <Suspense fallback={<div className="viewer__loading">Memuat model 3D…</div>}>
-              <Viewer3D spec={spec} controller={controller} hideLabels={hideLabels} markers={markers} onMarker={onMarker} sync={sync} />
+              <Viewer3D spec={spec} seq={seq} cut={forced} controller={controller} hideLabels={hideLabels} markers={markers} onMarker={onMarker} sync={sync} />
             </Suspense>
           </GLBoundary>
         ) : (
@@ -183,12 +173,8 @@ export default function Viewer({ spec, controller, audio, autoPlay, hideLabels, 
         )}
         <div className="viewer__topleft">
           {title && <div className="viewer__title">{title}</div>}
-          <PhaseBadge timeline={controller.timeline} />
-          {audioNote && audio && (
-            <div className="viewer__note" title={audioNote}>
-              <SpeakerSlash size={13} /> {audioNote.startsWith('Suara sintetis') ? 'Suara sintetis' : 'Audio qari belum ada'}
-            </div>
-          )}
+          <PhaseBadge timeline={controller.timeline} seq={seq} hide={hideLabels} />
+          {voice && !compact && <Berbayar />}
         </div>
         {use3D && (
           <div className="viewer__cams" role="group" aria-label="Sudut kamera">
@@ -223,18 +209,24 @@ export default function Viewer({ spec, controller, audio, autoPlay, hideLabels, 
           <div className="panel" role="dialog" aria-label="Deskripsi animasi">
             <strong>Deskripsi animasi</strong>
             <p className="small">{hideLabels ? 'Disembunyikan selama kuis.' : description}</p>
-            {audioNote && <p className="small muted">{audioNote}</p>}
           </div>
         )}
       </div>
+      {seq && <ReadingBar seq={seq} timeline={controller.timeline} hideRule={hideLabels} />}
       {controls && <PlaybackControls timeline={controller.timeline} compact={compact} />}
     </div>
   )
 }
 
-function PhaseBadge({ timeline }: { timeline: Timeline }) {
+const KIND_LABEL = { awal: 'Bersiap', huruf: 'Makhraj huruf', vokal: 'Harakat', mad: 'Panjang', ghunnah: 'Dengung', pantul: 'Pantulan', jeda: 'Jeda', akhir: 'Selesai' } as const
+
+function PhaseBadge({ timeline, seq, hide }: { timeline: Timeline; seq?: Sequence | null; hide?: boolean }) {
   const s = useTimelineState(timeline)
-  const ph = phaseAt(s.t)
+  let ph = phaseAt(s.t) as { id: string; label: string }
+  if (seq) {
+    const { step } = stepAt(seq, s.t)
+    ph = { id: step.kind === 'awal' ? 'prep' : step.kind === 'akhir' || step.kind === 'vokal' ? 'release' : 'contact', label: step.rule && !hide ? getHukum(step.rule.rule).nama : KIND_LABEL[step.kind] }
+  }
   return (
     <div className="viewer__phase" aria-live="polite">
       <span className={`dot dot--${ph.id}`} /> {ph.label}
@@ -245,6 +237,7 @@ function PhaseBadge({ timeline }: { timeline: Timeline }) {
 
 export function PlaybackControls({ timeline, compact }: { timeline: Timeline; compact?: boolean }) {
   const s = useTimelineState(timeline)
+  const isSeq = timeline.segments !== LETTER_SEGMENTS
   return (
     <div className={`playback${compact ? ' playback--compact' : ''}`}>
       <button className="btn btn--icon" onClick={() => timeline.toggle()} aria-label={s.playing ? 'Jeda (spasi)' : 'Putar (spasi)'} title="Putar/jeda (Spasi)">
@@ -268,24 +261,28 @@ export function PlaybackControls({ timeline, compact }: { timeline: Timeline; co
         <input
           type="range"
           min={0}
-          max={DURATION}
+          max={timeline.duration}
           step={0.01}
           value={s.t}
           onChange={(e) => timeline.seek(parseFloat(e.target.value))}
           aria-label="Geser waktu animasi"
-          aria-valuetext={`${phaseAt(s.t).label}, ${s.t.toFixed(1)} detik`}
+          aria-valuetext={`${s.t.toFixed(1)} dari ${timeline.duration.toFixed(1)} detik`}
         />
-        <div className="timeline__phases">
-          {PHASES.map((p) => (
-            <button
-              key={p.id}
-              className={`timeline__phase${phaseAt(s.t).id === p.id ? ' timeline__phase--on' : ''}`}
-              style={{ flex: p.end - p.start }}
-              onClick={() => timeline.seek(p.id === 'contact' ? p.start + 0.4 : p.start + 0.01)}
-            >
-              {p.label.split(' ')[0]}
-            </button>
-          ))}
+        <div className="timeline__phases" dir={isSeq ? 'ltr' : undefined}>
+          {timeline.segments.map((p, i) => {
+            const on = s.t >= p.start && s.t < p.end
+            return (
+              <button
+                key={i}
+                className={`timeline__phase${on ? ' timeline__phase--on' : ''}${p.tone ? ` timeline__phase--${p.tone}` : ''}${p.arabic ? ' timeline__phase--ar' : ''}`}
+                style={{ flex: p.end - p.start }}
+                lang={p.arabic ? 'ar' : undefined}
+                onClick={() => timeline.seek(p.at)}
+              >
+                {p.label}
+              </button>
+            )
+          })}
         </div>
       </div>
     </div>

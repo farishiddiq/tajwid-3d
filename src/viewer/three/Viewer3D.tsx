@@ -1,19 +1,23 @@
-import { Html, OrbitControls, QuadraticBezierLine, RoundedBox } from '@react-three/drei'
+import { OrbitControls, RoundedBox } from '@react-three/drei'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
+import Label from './Label'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { loadModelConfig, type ModelConfig } from '../../anatomy/modelSpec'
 import { FX, ORGAN_COLORS } from '../../anatomy/palette'
 import { tongueOutline } from '../../anatomy/pose'
-import { DEPTH, organLabel, palateYAt, PROFILE, tongueLabel, type OrganId, type V3 } from '../../anatomy/shapes'
+import { DEPTH, organLabel, PROFILE, tongueLabel, type OrganId, type V3 } from '../../anatomy/shapes'
+import type { Sequence } from '../../engine/sequence'
 import type { AnimSpec } from '../../engine/spec'
 import { useApp } from '../../store'
 import { CAMERA_PRESETS, DEFAULT_PRESET, type CameraSync, type ViewerController } from '../controller'
 import ArtistAnatomy from './ArtistAnatomy'
 import Calibration from './Calibration'
+import { Breath, ContactGlow, GapMarker, InhirafArrow, Istithalah, Ithbaq, RaiseArrow, Streams, TipFocus, Vibration, Waves } from './effects'
 import { FrameProvider, useFrameCtx, type HoverFn } from './frameCtx'
-import { extrudeHalf, getDotTexture, HalfPillow } from './geom'
+import { extrudeHalf, HalfPillow } from './geom'
 
 export interface Marker {
   id: number
@@ -24,6 +28,8 @@ export interface Marker {
 
 export interface Viewer3DProps {
   spec: AnimSpec
+  seq?: Sequence | null
+  cut?: boolean | null
   controller: ViewerController
   sync?: CameraSync
   hideLabels?: boolean
@@ -68,7 +74,7 @@ function Organ({ id, points, depth, color, onHover, bevel }: { id: OrganId; poin
 function Anatomy({ onHover }: { onHover: HoverFn }) {
   const organs = useApp((s) => s.organs)
   const skinOpacity = useApp((s) => s.skinOpacity)
-  const { get, spec } = useFrameCtx()
+  const { get } = useFrameCtx()
   const jaw = useRef<THREE.Group>(null)
   const upperLip = useRef<THREE.Group>(null)
   const lowerLip = useRef<THREE.Group>(null)
@@ -97,11 +103,11 @@ function Anatomy({ onHover }: { onHover: HoverFn }) {
     if (jaw.current) jaw.current.position.y = -p.jaw
     if (upperLip.current) {
       upperLip.current.position.set(p.lips.upper[0], p.lips.upper[1], 0)
-      upperLip.current.scale.set(1 + p.lips.round * 0.05, 1 - p.lips.round * 0.08, 1 - p.lips.round * 0.25)
+      upperLip.current.scale.set(1 + p.lips.round * 0.22, 1 + p.lips.round * 0.04, 1 - p.lips.round * 0.45)
     }
     if (lowerLip.current) {
       lowerLip.current.position.set(p.lips.lower[0], p.lips.lower[1], 0)
-      lowerLip.current.scale.set(1 + p.lips.round * 0.05, 1 - p.lips.round * 0.08, 1 - p.lips.round * 0.25)
+      lowerLip.current.scale.set(1 + p.lips.round * 0.22, 1 + p.lips.round * 0.04, 1 - p.lips.round * 0.45)
     }
     if (velum.current) velum.current.rotation.z = p.velum * PROFILE.velumLowered
     if (folds.current) {
@@ -110,7 +116,7 @@ function Anatomy({ onHover }: { onHover: HoverFn }) {
       folds.current.position.z = -0.45 + depth / 2
       foldMat.emissiveIntensity = f.vibrating ? 0.6 + 0.4 * Math.sin(f.t * 60) : 0
     }
-    if (nasalMat.current) nasalMat.current.opacity = spec.nasal && f.phase !== 'release' ? 0.2 + 0.25 * f.glow : 0.16
+    if (nasalMat.current) nasalMat.current.opacity = 0.16 + 0.3 * f.nasalAmount
   })
 
   const [vx, vy] = PROFILE.velumPivot
@@ -200,320 +206,14 @@ function Tongue({ onHover, labelFor }: { onHover: HoverFn; labelFor: (p: THREE.V
   return <mesh geometry={pillow.geometry} material={mats} {...hoverHandlers('tongue', onHover, labelFor)} />
 }
 
-// ---------- efek ----------
-function Breath() {
-  const { get } = useFrameCtx()
-  const max = 120
-  const geo = useMemo(() => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 3), 3))
-    return g
-  }, [])
-  const mat = useMemo(() => new THREE.PointsMaterial({ size: 0.24, map: getDotTexture(), transparent: true, depthTest: false, depthWrite: false, color: FX.breath, sizeAttenuation: true }), [])
-  const jetGeo = useMemo(() => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(40 * 3), 3))
-    return g
-  }, [])
-  const jetMat = useMemo(() => new THREE.PointsMaterial({ size: 0.14, map: getDotTexture(), transparent: true, depthTest: false, depthWrite: false, color: FX.jet }), [])
-  useFrame(() => {
-    const f = get()
-    const pos = geo.getAttribute('position') as THREE.BufferAttribute
-    const n = Math.min(max, f.breath.length)
-    for (let i = 0; i < n; i++) pos.setXYZ(i, f.breath[i].x, f.breath[i].y, f.breath[i].z)
-    pos.needsUpdate = true
-    geo.setDrawRange(0, n)
-    geo.computeBoundingSphere()
-    mat.color.set(f.nasalBreath ? FX.nasal : FX.breath)
-    const jp = jetGeo.getAttribute('position') as THREE.BufferAttribute
-    const m = Math.min(40, f.jet.length)
-    for (let i = 0; i < m; i++) jp.setXYZ(i, f.jet[i].x, f.jet[i].y, f.jet[i].z)
-    jp.needsUpdate = true
-    jetGeo.setDrawRange(0, m)
-    jetGeo.computeBoundingSphere()
-  })
-  return (
-    <>
-      <points geometry={geo} material={mat} renderOrder={20} frustumCulled={false} />
-      <points geometry={jetGeo} material={jetMat} renderOrder={21} frustumCulled={false} />
-    </>
-  )
-}
-
-function Waves() {
-  const { get } = useFrameCtx()
-  const count = 8
-  const geo = useMemo(() => new THREE.RingGeometry(0.17, 0.23, 20, 1, -0.85, 1.7), [])
-  const items = useMemo(
-    () => Array.from({ length: count }, () => new THREE.MeshBasicMaterial({ color: FX.wave, transparent: true, depthTest: false, side: THREE.DoubleSide })),
-    [],
-  )
-  const refs = useRef<(THREE.Mesh | null)[]>([])
-  useFrame(() => {
-    const f = get()
-    for (let i = 0; i < count; i++) {
-      const m = refs.current[i]
-      if (!m) continue
-      const w = f.waves[i]
-      m.visible = !!w
-      if (!w) continue
-      m.position.set(w.x, w.y, 0.14)
-      m.rotation.z = w.angle
-      m.scale.setScalar(w.scale * (f.nasalBreath ? 0.8 : 1))
-      items[i].opacity = w.a
-    }
-  })
-  return (
-    <>
-      {items.map((mat, i) => (
-        <mesh key={i} ref={(el) => void (refs.current[i] = el)} geometry={geo} material={mat} renderOrder={22} />
-      ))}
-    </>
-  )
-}
-
-function starShape(r1: number, r2: number, n = 5) {
-  const s = new THREE.Shape()
-  for (let i = 0; i <= n * 2; i++) {
-    const r = i % 2 === 0 ? r1 : r2
-    const a = (i / (n * 2)) * Math.PI * 2 + Math.PI / 2
-    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r)
-    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r)
-  }
-  return s
-}
-
-function ContactGlow() {
-  const { get, spec, hideLabels } = useFrameCtx()
-  const group = useRef<THREE.Group>(null)
-  const star = useRef<THREE.Mesh>(null)
-  const ripple = useRef<THREE.Mesh>(null)
-  const zone = useRef<THREE.Mesh>(null)
-  const [labelVisible, setLabelVisible] = useState(false)
-  const starGeo = useMemo(() => new THREE.ShapeGeometry(starShape(0.16, 0.07)), [])
-  const starMat = useMemo(() => new THREE.MeshBasicMaterial({ color: FX.contact, transparent: true, depthTest: false }), [])
-  const rippleMat = useMemo(() => new THREE.MeshBasicMaterial({ color: FX.contact, transparent: true, depthTest: false, side: THREE.DoubleSide }), [])
-  const zoneMat = useMemo(() => new THREE.MeshBasicMaterial({ color: FX.contact, transparent: true, opacity: 0.15, depthWrite: false }), [])
-  const [x, y, z] = spec.contactPoint
-  const zz = z < -0.1 ? z : 0.1
-  const none = spec.contact === 'none'
-  useFrame(({ clock }) => {
-    const f = get()
-    const g = f.layers.contact ? f.glow : 0
-    if (group.current) group.current.visible = g > 0.03
-    if (star.current) {
-      star.current.scale.setScalar((0.55 + 0.45 * g) * (1 + 0.08 * Math.sin(clock.elapsedTime * 6)))
-      star.current.rotation.z = clock.elapsedTime * 0.8
-      starMat.opacity = Math.min(1, g * 1.2)
-    }
-    if (zone.current) {
-      zone.current.visible = none
-      zoneMat.opacity = 0.18 * g
-    }
-    if (ripple.current) {
-      ripple.current.visible = f.ripple > 0 && f.ripple < 1
-      ripple.current.scale.setScalar(0.2 + f.ripple * 2.2)
-      rippleMat.opacity = 1 - f.ripple
-    }
-    const lv = g > 0.5
-    if (lv !== labelVisible) setLabelVisible(lv)
-  })
-  return (
-    <group ref={group} position={[x, y, zz]}>
-      <mesh ref={star} geometry={starGeo} material={starMat} renderOrder={30} />
-      <mesh ref={zone} material={zoneMat}>
-        <sphereGeometry args={[0.7, 24, 16]} />
-      </mesh>
-      <mesh ref={ripple} material={rippleMat} renderOrder={29}>
-        <ringGeometry args={[0.1, 0.13, 32]} />
-      </mesh>
-      {!hideLabels && labelVisible && (
-        <Html center position={[0, 0.42, 0]} zIndexRange={[20, 0]} pointerEvents="none">
-          <div className="label3d label3d--contact">{spec.contactLabel}</div>
-        </Html>
-      )}
-    </group>
-  )
-}
-
-function Ithbaq() {
-  const { get, spec } = useFrameCtx()
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: FX.contact, transparent: true, depthTest: false, opacity: 0 }), [])
-  const geo = useMemo(() => {
-    if (!spec.ithbaq) return null
-    const [a, b] = spec.ithbaq
-    const pts: THREE.Vector3[] = []
-    for (let i = 0; i <= 20; i++) {
-      const x = a + ((b - a) * i) / 20
-      pts.push(new THREE.Vector3(x, palateYAt(x) - 0.07, 0.09))
-    }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.045, 8)
-  }, [spec.ithbaq])
-  useFrame(() => {
-    const f = get()
-    mat.opacity = f.layers.contact && f.phase === 'contact' ? 0.85 * f.glow : 0
-  })
-  if (!geo) return null
-  return <mesh geometry={geo} material={mat} renderOrder={25} />
-}
-
-function RaiseArrow() {
-  const { get, spec, hideLabels } = useFrameCtx()
-  const group = useRef<THREE.Group>(null)
-  const [show, setShow] = useState(false)
-  useFrame(() => {
-    const f = get()
-    const on = spec.tafkhim && f.layers.extras !== false && f.t > 0.6 && f.phase !== 'release'
-    if (group.current) {
-      group.current.visible = on
-      const [bx, by] = f.pose.tongue.dorsumBack
-      group.current.position.set(bx - 0.2, by - 0.75, 0.12)
-    }
-    if (on !== show) setShow(on)
-  })
-  return (
-    <group ref={group} visible={false}>
-      <mesh position={[0, 0.25, 0]} renderOrder={26}>
-        <cylinderGeometry args={[0.035, 0.035, 0.5, 8]} />
-        <meshBasicMaterial color={FX.raise} depthTest={false} transparent />
-      </mesh>
-      <mesh position={[0, 0.6, 0]} renderOrder={26}>
-        <coneGeometry args={[0.1, 0.22, 12]} />
-        <meshBasicMaterial color={FX.raise} depthTest={false} transparent />
-      </mesh>
-      {show && !hideLabels && spec.focus === 'tongue' && (
-        <Html center position={[0, -0.18, 0]} pointerEvents="none">
-          <div className="label3d label3d--raise">pangkal lidah naik</div>
-        </Html>
-      )}
-    </group>
-  )
-}
-
-function GapMarker() {
-  const { get, spec, hideLabels } = useFrameCtx()
-  const [on, setOn] = useState(false)
-  const x = spec.target.tongue.dorsumMid[0]
-  const y0 = spec.target.tongue.dorsumMid[1]
-  const y1 = palateYAt(x)
-  useFrame(() => {
-    const v = get().phase === 'contact'
-    if (v !== on) setOn(v)
-  })
-  if (!on || spec.focus !== 'tongue' || spec.ithbaq || y1 - y0 < 0.12) return null
-  return (
-    <group>
-      <mesh position={[x, (y0 + y1) / 2, 0.1]} renderOrder={26}>
-        <boxGeometry args={[0.03, y1 - y0 - 0.04, 0.01]} />
-        <meshBasicMaterial color={FX.breath} depthTest={false} transparent />
-      </mesh>
-      {!hideLabels && (
-        <Html center position={[x + 0.35, (y0 + y1) / 2, 0.1]} pointerEvents="none">
-          <div className="label3d">celah</div>
-        </Html>
-      )}
-    </group>
-  )
-}
-
-function InhirafArrow() {
-  const { get, spec, hideLabels } = useFrameCtx()
-  const [on, setOn] = useState(false)
-  const [x, y] = spec.contactPoint
-  useFrame(() => {
-    const f = get()
-    const v = f.phase === 'contact' && f.layers.extras !== false
-    if (v !== on) setOn(v)
-  })
-  if (!spec.inhiraf || !on) return null
-  return (
-    <group>
-      <QuadraticBezierLine start={[x - 0.9, y + 0.1, 0.1]} mid={[x - 0.2, y - 0.1, -1.4]} end={[x + 0.9, y - 0.75, 0.1]} color={FX.jet} lineWidth={3} dashed dashSize={0.12} gapSize={0.06} depthTest={false} renderOrder={27} />
-      <mesh position={[x + 0.9, y - 0.75, 0.1]} rotation={[0, 0, -Math.PI / 1.6]} renderOrder={27}>
-        <coneGeometry args={[0.07, 0.18, 10]} />
-        <meshBasicMaterial color={FX.jet} depthTest={false} transparent />
-      </mesh>
-      {!hideLabels && (
-        <Html center position={[x + 0.2, y - 0.75, 0.1]} pointerEvents="none">
-          <div className="label3d">udara berbelok</div>
-        </Html>
-      )}
-    </group>
-  )
-}
-
-function Istithalah() {
-  const { get, spec } = useFrameCtx()
-  const ref = useRef<THREE.Mesh>(null)
-  useFrame(() => {
-    const f = get()
-    if (!ref.current) return
-    ref.current.visible = f.istithalahX !== null
-    if (f.istithalahX !== null) ref.current.position.set(f.istithalahX, palateYAt(f.istithalahX) - 0.35, -0.95)
-  })
-  if (!spec.istithalah) return null
-  return (
-    <mesh ref={ref} renderOrder={28}>
-      <sphereGeometry args={[0.1, 16, 12]} />
-      <meshBasicMaterial color={FX.contact} depthTest={false} transparent opacity={0.9} />
-    </mesh>
-  )
-}
-
-function Vibration() {
-  const { get, hideLabels } = useFrameCtx()
-  const [on, setOn] = useState(false)
-  useFrame(() => {
-    const f = get()
-    const v = f.vibrating && f.layers.folds
-    if (v !== on) setOn(v)
-  })
-  if (!on || hideLabels) return null
-  return (
-    <Html center position={[-0.2, -2.65, 0.1]} pointerEvents="none">
-      <div className="label3d label3d--vibrate" aria-hidden>
-        <svg width="22" height="10" viewBox="0 0 22 10">
-          <polyline points="0,5 3,1 6,9 9,1 12,9 15,1 18,9 22,5" fill="none" stroke="currentColor" strokeWidth="2" />
-        </svg>{' '}
-        pita suara bergetar
-      </div>
-    </Html>
-  )
-}
-
-function TipFocus() {
-  const { spec, get } = useFrameCtx()
-  const tip = useRef<THREE.Mesh>(null)
-  useFrame(() => {
-    const f = get()
-    if (tip.current) {
-      const [tx, ty] = f.pose.tongue.tip
-      tip.current.position.set(tx, ty, 0.1)
-    }
-  })
-  if (spec.focus !== 'tip') return null
-  const mat = <meshBasicMaterial color={FX.raise} transparent opacity={0.35} depthTest={false} />
-  return (
-    <>
-      <mesh ref={tip} renderOrder={24}>
-        <sphereGeometry args={[0.3, 20, 14]} />
-        {mat}
-      </mesh>
-      <mesh position={[4.25, 0, 0.1]} renderOrder={24}>
-        <sphereGeometry args={[0.35, 20, 14]} />
-        {mat}
-      </mesh>
-    </>
-  )
-}
-
+// ---------- titik makhraj interaktif ----------
 function Markers({ markers, onMarker }: { markers: Marker[]; onMarker?: (id: number) => void }) {
   return (
     <>
       {markers.map((m) => (
         <group key={m.id} position={[m.point[0], m.point[1], m.point[2] < -0.1 ? m.point[2] : 0.12]}>
           <mesh
-            renderOrder={40}
+            renderOrder={1040}
             onClick={(e) => {
               e.stopPropagation()
               onMarker?.(m.id)
@@ -524,11 +224,7 @@ function Markers({ markers, onMarker }: { markers: Marker[]; onMarker?: (id: num
             <sphereGeometry args={[m.active ? 0.14 : 0.1, 16, 12]} />
             <meshBasicMaterial color={m.active ? FX.contact : '#334155'} depthTest={false} transparent />
           </mesh>
-          <Html center position={[0, 0.24, 0]} zIndexRange={[30, 0]}>
-            <button className={`marker3d${m.active ? ' marker3d--active' : ''}`} onClick={() => onMarker?.(m.id)} aria-label={`Makhraj ${m.id}: ${m.label}`}>
-              {m.id}
-            </button>
-          </Html>
+          <Label position={[0, 0.24, 0]} z={30} className={`marker3d${m.active ? ' marker3d--active' : ''}`} text={String(m.id)} title={`Makhraj ${m.id}: ${m.label}`} onClick={() => onMarker?.(m.id)} />
         </group>
       ))}
     </>
@@ -544,6 +240,13 @@ function CameraRig({ controller, sync }: { controller: ViewerController; sync?: 
   const seen = useRef(-1)
 
   useEffect(() => {
+    // sudut yang diminta sebelum kanvas siap langsung dipakai, tanpa animasi
+    const first = CAMERA_PRESETS[controller.cameraRequest.preset]
+    if (controls.current && controller.cameraRequest.nonce > 0) {
+      camera.position.set(...first.position)
+      controls.current.target.set(...first.target)
+      controls.current.update()
+    }
     return controller.onCamera(() => {
       const p = CAMERA_PRESETS[controller.cameraRequest.preset]
       const c = controls.current
@@ -605,11 +308,18 @@ function CameraRig({ controller, sync }: { controller: ViewerController; sync?: 
 
 function HoverLabel({ hover }: { hover: { text: string; point: [number, number, number] } | null }) {
   if (!hover) return null
-  return (
-    <Html position={hover.point} center pointerEvents="none" zIndexRange={[50, 0]}>
-      <div className="label3d label3d--hover">{hover.text}</div>
-    </Html>
+  return <Label position={hover.point} z={50} className="label3d label3d--hover" text={hover.text} />
+}
+
+/** Selama model dimuat: tulisan saja; animasi diulang dari awal begitu modelnya siap. */
+function Memuat({ controller }: { controller: ViewerController }) {
+  useEffect(
+    () => () => {
+      if (controller.timeline.state.playing) controller.timeline.restart()
+    },
+    [controller],
   )
+  return <Label position={[1.1, 0, 0]} className="label3d label3d--hover" text="Memuat model 3D…" />
 }
 
 class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode; url: string }, { failed: boolean }> {
@@ -626,7 +336,7 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 }
 
 /** Model artist (glTF) bila diatur di public/models/model.json, selain itu model prosedural. */
-function AnatomySwitch({ onHover }: { onHover: HoverFn }) {
+function AnatomySwitch({ onHover, controller }: { onHover: HoverFn; controller: ViewerController }) {
   const [cfg, setCfg] = useState<ModelConfig | null>(null)
   useEffect(() => {
     let alive = true
@@ -636,17 +346,42 @@ function AnatomySwitch({ onHover }: { onHover: HoverFn }) {
     }
   }, [])
   const procedural = <Anatomy onHover={onHover} />
-  if (!cfg?.url) return procedural
+  if (!cfg) return <Memuat controller={controller} />
+  if (!cfg.url) return procedural
   return (
     <ModelBoundary fallback={procedural} url={cfg.url}>
-      <Suspense fallback={procedural}>
+      <Suspense fallback={<Memuat controller={controller} />}>
         <ArtistAnatomy config={cfg} url={cfg.url} onHover={onHover} />
       </Suspense>
     </ModelBoundary>
   )
 }
 
-export default function Viewer3D({ spec, controller, sync, hideLabels = false, markers, onMarker }: Viewer3DProps) {
+/** Pencahayaan studio: pantulan lembut dari ruangan virtual + lampu utama hangat + lampu tepi dingin. */
+function Studio() {
+  const { gl, scene } = useThree()
+  useEffect(() => {
+    const pm = new THREE.PMREMGenerator(gl)
+    const env = pm.fromScene(new RoomEnvironment(), 0.04)
+    scene.environment = env.texture
+    scene.environmentIntensity = 0.42
+    return () => {
+      scene.environment = null
+      env.dispose()
+      pm.dispose()
+    }
+  }, [gl, scene])
+  return (
+    <>
+      <hemisphereLight args={['#fff4ec', '#3a2f3a', 0.55]} />
+      <directionalLight position={[7, 9, 11]} intensity={1.9} color="#fff1e2" />
+      <directionalLight position={[-9, 4, -7]} intensity={1.6} color="#8fc4ff" />
+      <directionalLight position={[3, -6, 8]} intensity={0.35} color="#ffd9d0" />
+    </>
+  )
+}
+
+export default function Viewer3D({ spec, seq = null, cut = null, controller, sync, hideLabels = false, markers, onMarker }: Viewer3DProps) {
   const [hover, setHover] = useState<{ text: string; point: [number, number, number] } | null>(null)
   const calibrate = useApp((s) => s.calibrate)
   const p = CAMERA_PRESETS[DEFAULT_PRESET]
@@ -657,16 +392,16 @@ export default function Viewer3D({ spec, controller, sync, hideLabels = false, m
       gl={{ antialias: true, alpha: true, stencil: true }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true
+        gl.toneMapping = THREE.NeutralToneMapping
+        gl.toneMappingExposure = 1.05
       }}
       onPointerMissed={() => setHover(null)}
     >
-      <ambientLight intensity={0.75} />
-      <hemisphereLight args={['#ffffff', '#c9b8b0', 0.5]} />
-      <directionalLight position={[6, 8, 10]} intensity={1.2} />
-      <directionalLight position={[-6, 2, -6]} intensity={0.35} />
-      <FrameProvider spec={spec} controller={controller} hideLabels={hideLabels}>
-        <AnatomySwitch onHover={hideLabels ? () => undefined : setHover} />
+      <Studio />
+      <FrameProvider spec={spec} seq={seq} cut={cut} controller={controller} hideLabels={hideLabels}>
+        <AnatomySwitch controller={controller} onHover={hideLabels ? () => undefined : setHover} />
         {calibrate && <Calibration />}
+        <Streams />
         <Breath />
         <Waves />
         <ContactGlow />

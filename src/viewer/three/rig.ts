@@ -5,7 +5,7 @@ import { matchBone, matchNode, NODE_PREFIXES, TONGUE_BONES, type ModelConfig, ty
 import { tonguePoints, TONGUE_POINTS, type TonguePoint } from '../../anatomy/pose'
 import { PROFILE, type OrganId } from '../../anatomy/shapes'
 import type { Frame } from '../../engine/frame'
-import type { AnimSpec } from '../../engine/spec'
+import { organMaterial } from './materials'
 
 interface Part {
   obj: THREE.Object3D
@@ -92,10 +92,14 @@ export function buildRig(root: THREE.Object3D, tongue: ModelConfig['tongue'] = '
     if (ctx) organOf.set(obj, ctx.organ)
     if ((obj as THREE.Mesh).isMesh) {
       const mesh = obj as THREE.Mesh
+      if (ctx) {
+        const organ = ctx.organ
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m2) => organMaterial(m2, organ)) : organMaterial(mesh.material, organ)
+      }
       if (ctx?.role === 'skin' || ctx?.role === 'vocalFolds') {
         // material diklon agar opasitas/emisi per viewer tidak saling memengaruhi
         const clone = (mat: THREE.Material) => {
-          const c = mat.clone()
+          const c = mat.userData.tajwid ? mat : mat.clone() // organMaterial sudah membuat material baru per viewer
           if (ctx!.role === 'skin') {
             c.transparent = true
             c.depthWrite = false
@@ -152,8 +156,9 @@ function offset(part: Part, dx: number, dy: number) {
 }
 
 /** Menerapkan satu frame animasi ke rig. */
-export function driveRig(rig: Rig, frame: Frame, spec: AnimSpec, opts: { organs: Record<OrganId, boolean>; skinOpacity: number }) {
+export function driveRig(rig: Rig, frame: Frame, opts: { organs: Record<OrganId, boolean>; skinOpacity: number }) {
   const p = frame.pose
+  const spec = frame.spec
   for (const part of rig.parts) {
     part.obj.visible = opts.organs[part.organ] !== false
     // gigi bawah yang sudah menjadi anak node "jaw" tidak boleh digeser dua kali
@@ -164,7 +169,7 @@ export function driveRig(rig: Rig, frame: Frame, spec: AnimSpec, opts: { organs:
         const [dx, dy] = part.role === 'upperLip' ? p.lips.upper : p.lips.lower
         offset(part, dx, dy)
         const r = p.lips.round
-        part.obj.scale.set(part.base.scale.x * (1 + r * 0.05), part.base.scale.y * (1 - r * 0.08), part.base.scale.z * (1 - r * 0.25))
+        part.obj.scale.set(part.base.scale.x * (1 + r * 0.22), part.base.scale.y * (1 + r * 0.04), part.base.scale.z * (1 - r * 0.45))
         break
       }
       case 'jaw':

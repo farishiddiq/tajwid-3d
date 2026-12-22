@@ -12,6 +12,20 @@ export function phaseAt(t: number) {
   return PHASES.find((p) => t < p.end) ?? PHASES[PHASES.length - 1]
 }
 
+/** Potongan garis waktu yang bisa diklik (fase huruf, atau bunyi pada rangkaian). */
+export interface Segment {
+  id: string
+  label: string
+  start: number
+  end: number
+  /** tempat berhenti saat potongan diklik */
+  at: number
+  arabic?: boolean
+  tone?: 'ghunnah' | 'mad' | 'qalqalah' | 'jeda'
+}
+
+export const LETTER_SEGMENTS: Segment[] = PHASES.map((p) => ({ id: p.id, label: p.label.split(' ')[0], start: p.start, end: p.end, at: p.id === 'contact' ? p.start + 0.4 : p.start + 0.01 }))
+
 export interface TimelineState {
   t: number
   playing: boolean
@@ -23,11 +37,22 @@ type Listener = (s: TimelineState, prevT: number) => void
 
 /** Jam animasi yang dapat diputar, dijeda, digeser, dan diperlambat. Dipakai bersama oleh 3D, 2D, dan audio. */
 export class Timeline {
-  state: TimelineState = { t: 0, playing: false, speed: 1, loop: false }
+  /** Animasi berulang otomatis kecuali dimatikan lewat tombol Loop. */
+  state: TimelineState = { t: 0, playing: false, speed: 1, loop: true }
   private listeners = new Set<Listener>()
   private endListeners = new Set<() => void>()
   /** Nomor putaran — berubah setiap kali diputar dari awal (dipakai audio). */
   run = 0
+  duration = DURATION
+  segments: Segment[] = LETTER_SEGMENTS
+
+  /** Mengganti isi garis waktu (satu huruf ↔ rangkaian). Tidak memutar otomatis. */
+  configure(duration: number, segments: Segment[]) {
+    if (this.duration === duration && this.segments === segments) return
+    this.duration = duration
+    this.segments = segments
+    this.set({ t: Math.min(this.state.t, duration) })
+  }
 
   subscribe(fn: Listener) {
     this.listeners.add(fn)
@@ -54,7 +79,7 @@ export class Timeline {
   }
 
   play() {
-    if (this.state.t >= DURATION) this.restart()
+    if (this.state.t >= this.duration) this.restart()
     else this.set({ playing: true })
     ticker.add(this)
   }
@@ -76,7 +101,7 @@ export class Timeline {
   }
 
   seek(t: number) {
-    this.set({ t: Math.max(0, Math.min(DURATION, t)), playing: false })
+    this.set({ t: Math.max(0, Math.min(this.duration, t)), playing: false })
   }
 
   setSpeed(speed: number) {
@@ -90,10 +115,10 @@ export class Timeline {
   jumpPhase(dir: 1 | -1) {
     const t = this.state.t
     if (dir > 0) {
-      const next = PHASES.find((p) => p.start > t + 1e-3)
-      this.seek(next ? next.start : DURATION)
+      const next = this.segments.find((p) => p.start > t + 1e-3)
+      this.seek(next ? next.start : this.duration)
     } else {
-      const prev = [...PHASES].reverse().find((p) => p.start < t - 0.05)
+      const prev = [...this.segments].reverse().find((p) => p.start < t - 0.05)
       this.seek(prev ? prev.start : 0)
     }
   }
@@ -102,15 +127,17 @@ export class Timeline {
     if (!this.state.playing) return false
     const prevT = this.state.t
     let t = prevT + dt * this.state.speed
-    if (t >= DURATION) {
+    if (t >= this.duration) {
       if (this.state.loop) {
         this.run++
-        t = t - DURATION
+        t = t - this.duration
         this.state = { ...this.state, t }
         this.emit(0)
+        // tiap putaran tetap dihitung selesai (dipakai penanda huruf yang sudah dipelajari)
+        for (const l of this.endListeners) l()
         return true
       }
-      this.state = { ...this.state, t: DURATION, playing: false }
+      this.state = { ...this.state, t: this.duration, playing: false }
       this.emit(prevT)
       for (const l of this.endListeners) l()
       return false

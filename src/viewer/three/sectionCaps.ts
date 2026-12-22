@@ -1,6 +1,8 @@
 // "Tutup sayatan" untuk potongan sagital: penampang organ yang terpotong digambar padat (bukan berongga)
 // memakai teknik stencil (hitung permukaan belakang − depan di bidang potong, lalu isi bidangnya).
 import * as THREE from 'three'
+import type { OrganId } from '../../anatomy/shapes'
+import { capMaterial } from './materials'
 
 interface Cap {
   source: THREE.Mesh
@@ -48,7 +50,7 @@ export class SectionCaps {
   private caps: Cap[] = []
   private root: THREE.Object3D
 
-  constructor(root: THREE.Object3D, clipPlane: THREE.Plane) {
+  constructor(root: THREE.Object3D, clipPlane: THREE.Plane, organOf?: Map<THREE.Object3D, OrganId>) {
     this.root = root
     const meshes: THREE.Mesh[] = []
     root.traverse((o) => {
@@ -70,16 +72,7 @@ export class SectionCaps {
       }
       const plane = new THREE.Mesh(
         PLANE_GEO,
-        new THREE.MeshStandardMaterial({
-          color: capColor(mesh),
-          roughness: 0.85,
-          stencilWrite: true,
-          stencilRef: 0,
-          stencilFunc: THREE.NotEqualStencilFunc,
-          stencilFail: THREE.ReplaceStencilOp,
-          stencilZFail: THREE.ReplaceStencilOp,
-          stencilZPass: THREE.ReplaceStencilOp,
-        }),
+        capMaterial(capColor(mesh), organOf?.get(mesh)),
       )
       plane.renderOrder = base + 2
       plane.userData.capHelper = true

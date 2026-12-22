@@ -19,7 +19,7 @@ const T_CONTACT = 1.8
 function drive(rig: Rig, letter: string, t = T_CONTACT, variant?: 'tafkhim' | 'tarqiq') {
   const spec = buildSpec(letter, { variant })
   const frame = computeFrame(spec, t)
-  driveRig(rig, frame, spec, { organs, skinOpacity: 0.2 })
+  driveRig(rig, frame, { organs, skinOpacity: 0.2 })
   rig.root.updateMatrixWorld(true)
   return { spec, frame }
 }
@@ -82,7 +82,7 @@ describe('rig — tulang lidah', () => {
 
   it('organ bisa disembunyikan', () => {
     const spec = buildSpec('ba')
-    driveRig(rig, computeFrame(spec, 1), spec, { organs: { ...organs, tongue: false }, skinOpacity: 0 })
+    driveRig(rig, computeFrame(spec, 1), { organs: { ...organs, tongue: false }, skinOpacity: 0 })
     let o: THREE.Object3D | null = byName(rig, 'tongue')
     let visible = true
     for (; o; o = o.parent) visible &&= o.visible

@@ -31,15 +31,6 @@ export function Bidi({ text }: { text: string }) {
   )
 }
 
-export function DraftBadge() {
-  if (config.contentStatus !== 'draft') return null
-  return (
-    <span className="draft" title={config.contentStatusNote}>
-      Draf · belum divalidasi ustadz
-    </span>
-  )
-}
-
 export function LetterTile({ letter, dim, highlight, active, to, onClick }: { letter: Letter; dim?: boolean; highlight?: boolean; active?: boolean; to?: string; onClick?: () => void }) {
   const learned = useApp((s) => s.learned.includes(letter.id))
   const showTranslit = useApp((s) => s.showTranslit)
@@ -122,7 +113,7 @@ export function ReportButton({ context }: { context: string }) {
         <div className="modal" role="dialog" aria-modal="true" aria-label="Laporkan kesalahan konten" onClick={() => setOpen(false)}>
           <div className="modal__box" onClick={(e) => e.stopPropagation()}>
             <h3>Laporkan kesalahan konten</h3>
-            <p className="muted">Akurasi materi Al-Qur'an adalah prioritas. Jelaskan apa yang keliru (animasi, teks, audio, atau contoh ayat).</p>
+            <p className="muted">Akurasi materi Al-Qur'an adalah prioritas. Jelaskan apa yang keliru (animasi, teks, atau contoh ayat).</p>
             <p className="muted small">Konteks: {context}</p>
             <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder="Mis. posisi ujung lidah pada ث seharusnya…" autoFocus />
             <div className="modal__actions">

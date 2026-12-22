@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Ar, LetterGrid, ReportButton } from '../components/common'
-import { getLetter, getSifat, harakatText, lettersWithSifat, sifatList, type Letter } from '../content'
+import { getLetter, getSifat, lettersWithSifat, sifatList, type Letter } from '../content'
 import { buildSpec } from '../engine/spec'
 import { ViewerController } from '../viewer/controller'
 import Viewer from '../viewer/Viewer'
@@ -26,7 +26,6 @@ export default function SifatPage() {
 
   const letter = getLetter(demo)!
   const spec = useMemo(() => buildSpec(demo, { focus: sifat.focus }), [demo, sifat])
-  const audio = useMemo(() => ({ letterId: demo, harakat: 'sukun' as const, text: harakatText(letter, 'sukun') }), [demo, letter])
   const members = lettersWithSifat(sifat.id)
   const pair = sifat.pair ? getSifat(sifat.pair) : undefined
 
@@ -64,7 +63,7 @@ export default function SifatPage() {
       </nav>
 
       <section className="ws__main">
-        <Viewer spec={spec} controller={controller} audio={audio} autoPlay keyboard title={`${letter.char} ${letter.name} · fokus ${sifat.name}`} />
+        <Viewer spec={spec} controller={controller} autoPlay keyboard title={`${letter.char} ${letter.name} · fokus ${sifat.name}`} />
         {sifat.demo.length > 1 && (
           <div className="harakat demo-switch" role="group" aria-label="Huruf contoh">
             <span className="muted small">Bandingkan:</span>

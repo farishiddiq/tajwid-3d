@@ -14,22 +14,10 @@ const DRACO_PATH = `${import.meta.env.BASE_URL}draco/`
 /** menyisakan z ≤ 0 (setengah kiri), bidang potong menghadap kamera samping */
 const CUT_PLANE = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)
 
-/** Sisi dalam organ (terlihat lewat bidang potong) digambar lebih gelap agar terbaca sebagai "dalam". */
-function tintBackfaces(material: THREE.Material) {
-  if (material.userData.tinted) return
-  material.userData.tinted = true
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <dithering_fragment>',
-      '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor.rgb *= 0.62;',
-    )
-  }
-}
-
 /** Model glTF dari 3D artist, digerakkan oleh data pose & frame yang sama dengan model prosedural. */
 export default function ArtistAnatomy({ url, config, onHover }: { url: string; config: ModelConfig; onHover: HoverFn }) {
   const gltf = useGLTF(`${import.meta.env.BASE_URL}${url.replace(/^\.?\//, '')}`, DRACO_PATH, true)
-  const { get, spec } = useFrameCtx()
+  const { get, cut: forced } = useFrameCtx()
   const group = useRef<THREE.Group>(null)
   // satu klon per viewer (mode bandingkan memakai dua viewer)
   const rig = useMemo(() => buildRig(cloneSkinned(gltf.scene), config.tongue), [gltf, config.tongue])
@@ -41,7 +29,8 @@ export default function ArtistAnatomy({ url, config, onHover }: { url: string; c
   }, [rig, url])
 
   // potongan sagital: buang separuh kanan (z > 0) dengan clipping plane; permukaan dalam diberi warna lebih gelap
-  const cut = useApp((s) => s.cut)
+  const userCut = useApp((s) => s.cut)
+  const cut = forced ?? userCut
   useEffect(() => {
     const planes = cut ? [CUT_PLANE] : []
     rig.root.traverse((o) => {
@@ -50,18 +39,17 @@ export default function ArtistAnatomy({ url, config, onHover }: { url: string; c
       for (const material of Array.isArray(m.material) ? m.material : [m.material]) {
         material.clippingPlanes = planes
         material.side = cut || material.transparent ? THREE.DoubleSide : THREE.FrontSide
-        tintBackfaces(material)
         material.needsUpdate = true
       }
     })
   }, [rig, cut])
 
-  const caps = useMemo(() => new SectionCaps(rig.root, CUT_PLANE), [rig])
+  const caps = useMemo(() => new SectionCaps(rig.root, CUT_PLANE, rig.organOf), [rig])
 
   useFrame(() => {
     const s = useApp.getState()
-    driveRig(rig, get(), spec, { organs: s.organs, skinOpacity: s.skinOpacity })
-    caps.update(s.cut)
+    driveRig(rig, get(), { organs: s.organs, skinOpacity: s.skinOpacity })
+    caps.update(cut)
   })
 
   const show = (e: ThreeEvent<PointerEvent | MouseEvent>) => {

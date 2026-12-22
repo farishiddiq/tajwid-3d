@@ -5,6 +5,7 @@ import { Ar, LetterGrid, ReportButton, Tabs } from '../components/common'
 import {
   getArea, getLetter, getMakhraj, HARAKAT, harakatText, lettersOfMakhraj, neighbours, sifatOfLetter, letters, type Harakat, type Variant,
 } from '../content'
+import { buildSequence } from '../engine/sequence'
 import { buildSpec } from '../engine/spec'
 import { useApp } from '../store'
 import { ViewerController } from '../viewer/controller'
@@ -63,7 +64,8 @@ export function LetterPage() {
   }, [prev, next, navigate])
 
   const spec = useMemo(() => (letter ? buildSpec(letter.id, { variant }) : null), [letter, variant])
-  const audio = useMemo(() => (letter ? { letterId: letter.id, harakat, text: harakatText(letter, harakat) } : null), [letter, harakat])
+  // selain sukun, bacaan diputar sebagai suku kata sungguhan: konsonan → vokal
+  const seq = useMemo(() => (letter && !letter.mad && harakat !== 'sukun' ? buildSequence(harakatText(letter, harakat), { waqf: false }) : null), [letter, harakat])
 
   if (!letter || !spec) return <p>Huruf tidak ditemukan. <Link to="/huruf">Kembali</Link></p>
 
@@ -83,15 +85,15 @@ export function LetterPage() {
       </aside>
 
       <section className="ws__main">
-        <Viewer spec={spec} controller={controller} audio={audio} autoPlay keyboard />
+        <Viewer spec={spec} seq={seq} controller={controller} autoPlay keyboard />
         <div className="harakat" role="group" aria-label="Pilih bacaan">
           {harakatList.map((h) => (
             <button
               key={h.id}
               className={`harakat__btn${harakat === h.id ? ' harakat__btn--on' : ''}`}
               onClick={() => {
-                setHarakat(h.id)
-                setTimeout(() => controller.timeline.restart(), 0)
+                if (h.id === harakat) controller.timeline.restart()
+                else setHarakat(h.id)
               }}
               aria-pressed={harakat === h.id}
               title={letter.mad ? 'Bacaan mad' : h.label}
@@ -100,7 +102,7 @@ export function LetterPage() {
               <span>{letter.mad ? 'Mad' : h.label.split(' ')[0]}</span>
             </button>
           ))}
-          {hasVariant && (
+          {hasVariant && !seq && (
             <div className="variant" role="group" aria-label="Tebal atau tipis">
               <span className="muted small">{letter.id === 'lam' ? 'Lam jalalah' : letter.id === 'alif_mad' ? 'Alif' : 'Ra'}</span>
               {(

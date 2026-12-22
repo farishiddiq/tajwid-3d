@@ -2,7 +2,7 @@ import { ArrowRight, Info, Play } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Ar, ReportButton } from '../components/common'
-import { areas, getLetter, getMakhraj, harakatText, lettersOfMakhraj, makhrajNote, makhrajOfArea, makhrajPoints } from '../content'
+import { areas, getLetter, getMakhraj, lettersOfMakhraj, makhrajNote, makhrajOfArea, makhrajPoints } from '../content'
 import { buildSpec } from '../engine/spec'
 import { ViewerController } from '../viewer/controller'
 import Viewer from '../viewer/Viewer'
@@ -17,6 +17,8 @@ export default function MakhrajPage() {
   const controller = useMemo(() => new ViewerController(), [])
   const queueRef = useRef<string[] | null>(null)
   queueRef.current = queue
+  const mkRef = useRef(mk)
+  mkRef.current = mk
 
   const pending = useRef<string[] | null>(null)
   const startQueue = (ids: string[]) => {
@@ -37,13 +39,27 @@ export default function MakhrajPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mk])
 
+  // animasi berulang otomatis; berhenti berulang selama "putar semua" supaya bisa pindah huruf, lalu kembali ke pilihan semula
+  const loopPref = useRef(true)
+  const playingAll = queue !== null
+  useEffect(() => {
+    const tl = controller.timeline
+    if (playingAll) {
+      loopPref.current = tl.state.loop
+      tl.setLoop(false)
+    } else tl.setLoop(loopPref.current)
+  }, [controller, playingAll])
+
   // "Putar semua huruf di area ini": huruf berikutnya diputar saat animasi selesai
   useEffect(
     () =>
       controller.timeline.onEnd(() => {
         const q = queueRef.current
-        if (!q || q.length === 0) {
+        if (!q) return
+        if (q.length === 0) {
           setQueue(null)
+          setLetterId(mkRef.current.letters[0]) // kembali ke huruf makhraj yang sedang dibuka
+          if (loopPref.current) setTimeout(() => controller.timeline.restart(), 450)
           return
         }
         const [nextId, ...rest] = q
@@ -56,7 +72,6 @@ export default function MakhrajPage() {
 
   const letter = getLetter(letterId)!
   const spec = useMemo(() => buildSpec(letterId), [letterId])
-  const audio = useMemo(() => ({ letterId, harakat: 'sukun' as const, text: harakatText(letter, 'sukun') }), [letterId, letter])
   const markers = makhrajPoints.map((m) => ({ id: m.id, point: m.point, label: m.name, active: m.id === mk.id }))
 
   const playArea = (areaId: string) => {
@@ -103,7 +118,7 @@ export default function MakhrajPage() {
       </aside>
 
       <section className="ws__main">
-        <Viewer spec={spec} controller={controller} audio={audio} autoPlay keyboard markers={markers} onMarker={(id) => navigate(`/makhraj/${id}`)} title={queue ? `Memutar semua… (${queue.length} lagi)` : undefined} />
+        <Viewer spec={spec} controller={controller} autoPlay keyboard markers={markers} onMarker={(id) => navigate(`/makhraj/${id}`)} title={queue ? `Memutar semua… (${queue.length} lagi)` : undefined} />
       </section>
 
       <aside className="side card">
