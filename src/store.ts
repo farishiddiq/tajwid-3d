@@ -27,7 +27,10 @@ const tambahHari = (n: number) => {
 }
 
 interface AppState {
+  /** kulit saat kepala utuh (atau dilihat dari depan/atas) */
   skinOpacity: number
+  /** kulit & jaringan kepala saat dipotong, dilihat dari sisi potongan */
+  skinOpacityCut: number
   organs: Record<OrganId, boolean>
   renderMode: RenderMode
   showTranslit: boolean
@@ -44,6 +47,7 @@ interface AppState {
   lemah: Record<string, number>
   /** untuk guru: semua pelajaran terbuka tanpa urutan */
   bukaSemua: boolean
+  /** mengatur opasitas untuk tampilan yang sedang dipakai (potongan / utuh) */
   setSkinOpacity: (v: number) => void
   toggleOrgan: (id: OrganId) => void
   setRenderMode: (m: RenderMode) => void
@@ -82,6 +86,7 @@ export const useApp = create<AppState>()(
   persist(
     (set) => ({
       skinOpacity: 0.18,
+      skinOpacityCut: 1,
       organs: Object.fromEntries(ORGANS.map((o) => [o.id, true])) as Record<OrganId, boolean>,
       renderMode: 'auto',
       showTranslit: true,
@@ -94,7 +99,7 @@ export const useApp = create<AppState>()(
       pelajaran: {},
       lemah: {},
       bukaSemua: false,
-      setSkinOpacity: (skinOpacity) => set({ skinOpacity }),
+      setSkinOpacity: (v) => set((s) => (s.cut ? { skinOpacityCut: v } : { skinOpacity: v })),
       toggleOrgan: (id) => set((s) => ({ organs: { ...s.organs, [id]: !s.organs[id] } })),
       setRenderMode: (renderMode) => set({ renderMode }),
       setShowTranslit: (showTranslit) => set({ showTranslit }),

@@ -88,7 +88,7 @@ if (rig.tongueMode === 'bones') {
 
 console.log('\n[Keselarasan koordinat]')
 const box = new THREE.Box3().setFromObject(wrapper)
-const ref = new THREE.Box3(new THREE.Vector3(-3.6, -4.4, -3.4), new THREE.Vector3(5.0, 6.0, 3.4))
+const ref = new THREE.Box3(new THREE.Vector3(-5.6, -5.6, -4.0), new THREE.Vector3(5.2, 8.4, 4.0))
 const fmt = (v: THREE.Vector3) => `(${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)})`
 console.log(`  kotak model : ${fmt(box.min)} → ${fmt(box.max)}`)
 console.log(`  kotak acuan : ${fmt(ref.min)} → ${fmt(ref.max)}  (x depan, y atas, bidang tengah z = 0)`)
@@ -96,7 +96,7 @@ if (box.max.z <= 0.5) ok('Setengah kepala kiri (bidang potong z = 0)')
 else if (Math.abs(box.max.z + box.min.z) < 0.3) ok('Kepala utuh simetris — aplikasi bisa menampilkan utuh atau terpotong sagital')
 else warns.push(`Model tidak simetris terhadap z = 0 (z ${box.min.z.toFixed(2)} … ${box.max.z.toFixed(2)}) — bidang tengah harus di z = 0`)
 const size3 = box.getSize(new THREE.Vector3())
-if (size3.y < 5 || size3.y > 16) warns.push(`Tinggi model ${size3.y.toFixed(2)} unit; acuan ±10 unit — kemungkinan skala salah (cm vs m?)`)
+if (size3.y < 7 || size3.y > 21) warns.push(`Tinggi model ${size3.y.toFixed(2)} unit; acuan ±14 unit — kemungkinan skala salah (cm vs m?)`)
 const lipsUpper = rig.root.getObjectByName('lips_upper')
 if (lipsUpper) {
   const c = new THREE.Box3().setFromObject(lipsUpper).getCenter(new THREE.Vector3())

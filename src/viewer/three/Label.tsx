@@ -25,6 +25,8 @@ export default function Label({ text, className, position, el, hidden, wave, onC
   const parent = useThree((s) => s.gl.domElement.parentElement)
   const anchor = useRef<THREE.Group>(null)
   const node = useRef<HTMLElement | null>(null)
+  /** setengah lebar label (px), diukur hanya saat ukurannya berubah */
+  const half = useRef(0)
   const click = useRef(onClick)
   click.current = onClick
   const isButton = !!onClick
@@ -32,13 +34,16 @@ export default function Label({ text, className, position, el, hidden, wave, onC
   useLayoutEffect(() => {
     if (!parent) return
     const n = document.createElement(isButton ? 'button' : 'div')
-    n.style.cssText = `position:absolute;left:0;top:0;z-index:${z};will-change:transform;${isButton ? '' : 'pointer-events:none;'}${hidden ? 'opacity:0;' : ''}`
+    n.style.cssText = `position:absolute;left:0;top:0;z-index:${z};will-change:transform;${isButton ? '' : 'pointer-events:none;max-width:calc(100% - 16px);'}${hidden ? 'opacity:0;' : ''}`
     const handler = () => click.current?.()
     if (isButton) n.addEventListener('click', handler)
     parent.appendChild(n)
     node.current = n
     if (el) el.current = n
+    const ro = new ResizeObserver(() => (half.current = n.offsetWidth / 2))
+    ro.observe(n)
     return () => {
+      ro.disconnect()
       n.removeEventListener('click', handler)
       n.remove()
       node.current = null
@@ -58,7 +63,11 @@ export default function Label({ text, className, position, el, hidden, wave, onC
   useFrame(({ camera, size }) => {
     if (!anchor.current || !node.current) return
     v.setFromMatrixPosition(anchor.current.matrixWorld).project(camera)
-    node.current.style.transform = `translate(-50%, -50%) translate(${((v.x + 1) * size.width) / 2}px, ${((1 - v.y) * size.height) / 2}px)`
+    let x = ((v.x + 1) * size.width) / 2
+    // label teks digeser agar tidak terpotong tepi kanvas; penanda tetap tepat di titiknya
+    const edge = half.current + 8
+    if (!isButton && x > 0 && x < size.width) x = Math.max(edge, Math.min(size.width - edge, x))
+    node.current.style.transform = `translate(-50%, -50%) translate(${x}px, ${((1 - v.y) * size.height) / 2}px)`
   })
   return <group ref={anchor} position={position} />
 }

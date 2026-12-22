@@ -4,12 +4,17 @@ export type CameraPreset = 'oblique' | 'side' | 'front' | 'top' | 'inside'
 
 export const CAMERA_PRESETS: Record<CameraPreset, { label: string; position: [number, number, number]; target: [number, number, number] }> = {
   // sudut 3/4: penampang sagital + volume organ di sisi kiri sama-sama terlihat
-  oblique: { label: '3/4', position: [11.2, 4.6, 16.7], target: [1.1, 0.1, -0.7] },
-  side: { label: 'Samping', position: [1.1, 0.0, 21.1], target: [1.1, 0.0, -0.5] },
-  front: { label: 'Depan', position: [19.9, 0.7, 3.6], target: [1.0, 0.2, -0.6] },
-  top: { label: 'Atas', position: [1.0, 18.8, 2.2], target: [1.0, 0.4, -0.6] },
-  inside: { label: 'Dalam mulut', position: [3.25, 0.45, 0.45], target: [0.2, 0.9, -0.35] },
+  oblique: { label: '3/4', position: [11.4, 5.6, 19.4], target: [0.4, 0.9, -0.6] },
+  side: { label: 'Samping', position: [0.4, 0.9, 23.2], target: [0.4, 0.9, -0.5] },
+  front: { label: 'Depan', position: [23.4, 1.6, 4.2], target: [0.6, 1.0, -0.6] },
+  top: { label: 'Atas', position: [0.2, 20, 1.6], target: [0.2, 0.4, -1.2] },
+  inside: { label: 'Dalam mulut', position: [3.0, 0.95, -0.3], target: [-0.6, 0.95, -0.45] },
 }
+
+/** "Dalam mulut" pada kepala terpotong: dari dekat bidang potong, agar lidah, langit-langit, dan tenggorokan terlihat sekaligus. */
+const INSIDE_CUT = { label: 'Dalam mulut', position: [5.0, 1.6, 5.6], target: [0.9, 0.6, -0.6] } satisfies (typeof CAMERA_PRESETS)['inside']
+
+export const presetView = (preset: CameraPreset, cut: boolean) => (preset === 'inside' && cut ? INSIDE_CUT : CAMERA_PRESETS[preset])
 
 export const DEFAULT_PRESET: CameraPreset = 'oblique'
 

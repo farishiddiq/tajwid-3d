@@ -149,7 +149,8 @@ export default function Viewer({ spec, seq = null, camera, cutOverride = null, v
         case 't':
         case 'T': {
           const s = useApp.getState()
-          s.setSkinOpacity(s.skinOpacity > 0.05 ? 0 : 0.5)
+          if (s.cut) s.setSkinOpacity(s.skinOpacityCut > 0.05 ? 0 : 1)
+          else s.setSkinOpacity(s.skinOpacity > 0.05 ? 0 : 0.5)
           break
         }
       }
@@ -305,12 +306,12 @@ export function PlaybackControls({ timeline, compact }: { timeline: Timeline; co
 }
 
 function LayersPanel({ use3D }: { use3D: boolean }) {
-  const { organs, toggleOrgan, skinOpacity, setSkinOpacity, renderMode, setRenderMode, calibrate, setCalibrate } = useApp()
+  const { organs, toggleOrgan, cut, skinOpacity, skinOpacityCut, setSkinOpacity, renderMode, setRenderMode, calibrate, setCalibrate } = useApp()
   return (
     <div className="panel" role="dialog" aria-label="Lapisan organ">
       <label className="panel__slider">
         Transparansi kulit & pipi
-        <input type="range" min={0} max={0.9} step={0.01} value={skinOpacity} onChange={(e) => setSkinOpacity(parseFloat(e.target.value))} />
+        <input type="range" min={0} max={cut ? 1 : 0.9} step={0.01} value={cut ? skinOpacityCut : skinOpacity} onChange={(e) => setSkinOpacity(parseFloat(e.target.value))} />
       </label>
       <div className="panel__grid">
         {ORGANS.map((o) => (

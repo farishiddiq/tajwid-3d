@@ -5,7 +5,7 @@ import { matchBone, matchNode, NODE_PREFIXES, TONGUE_BONES, type ModelConfig, ty
 import { tonguePoints, TONGUE_POINTS, type TonguePoint } from '../../anatomy/pose'
 import { PROFILE, type OrganId } from '../../anatomy/shapes'
 import type { Frame } from '../../engine/frame'
-import { organMaterial } from './materials'
+import { faceUniforms, organMaterial, type FaceUniforms } from './materials'
 
 interface Part {
   obj: THREE.Object3D
@@ -44,6 +44,11 @@ export interface Rig {
   tongueMode: RigReport['tongueMode']
   skinMaterials: THREE.Material[]
   foldMaterials: THREE.MeshStandardMaterial[]
+  /** udara di rongga hidung: menguat saat ghunnah */
+  airMaterials: THREE.Material[]
+  /** penampang datar bawaan model ("*_section"), hanya tampil saat kepala dipotong */
+  sections: THREE.Object3D[]
+  face: FaceUniforms
   report: RigReport
 }
 
@@ -62,6 +67,9 @@ export function buildRig(root: THREE.Object3D, tongue: ModelConfig['tongue'] = '
   const morphMeshes: THREE.Mesh[] = []
   const skinMaterials: THREE.Material[] = []
   const foldMaterials: THREE.MeshStandardMaterial[] = []
+  const airMaterials: THREE.Material[] = []
+  const sections: THREE.Object3D[] = []
+  const face = faceUniforms()
   const warnings: string[] = []
   const found = new Set<string>()
 
@@ -94,9 +102,14 @@ export function buildRig(root: THREE.Object3D, tongue: ModelConfig['tongue'] = '
       const mesh = obj as THREE.Mesh
       if (ctx) {
         const organ = ctx.organ
-        mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m2) => organMaterial(m2, organ)) : organMaterial(mesh.material, organ)
+        // wajah (kulit, dinding pipi, penampangnya) dilenturkan shader mengikuti rahang & bibir
+        const warp = ctx.role === 'skin' ? face : undefined
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m2) => organMaterial(m2, organ, warp)) : organMaterial(mesh.material, organ, warp)
+        if (isSection(mesh)) sections.push(mesh)
+        if (organ === 'nasal') for (const m2 of [mesh.material].flat()) if (m2.transparent) airMaterials.push(m2)
       }
-      if (ctx?.role === 'skin' || ctx?.role === 'vocalFolds') {
+      if (ctx?.role === 'skin' && isLining(mesh)) mesh.raycast = () => undefined
+      else if (ctx?.role === 'skin' || ctx?.role === 'vocalFolds') {
         // material diklon agar opasitas/emisi per viewer tidak saling memengaruhi
         const clone = (mat: THREE.Material) => {
           const c = mat.userData.tajwid ? mat : mat.clone() // organMaterial sudah membuat material baru per viewer
@@ -142,8 +155,12 @@ export function buildRig(root: THREE.Object3D, tongue: ModelConfig['tongue'] = '
     morphs: morphNames,
     warnings,
   }
-  return { root, parts, organOf, bones, morphMeshes, tongueMode, skinMaterials, foldMaterials, report }
+  return { root, parts, organOf, bones, morphMeshes, tongueMode, skinMaterials, foldMaterials, airMaterials, sections, face, report }
 }
+
+export const isSection = (o: THREE.Object3D) => o.name.includes('_section')
+/** dinding rongga: satu sisi, hanya terlihat dari dalam */
+export const isLining = (o: THREE.Object3D) => o.name.includes('_lining')
 
 const tmpV = new THREE.Vector3()
 const tmpM = new THREE.Matrix4()
@@ -156,7 +173,7 @@ function offset(part: Part, dx: number, dy: number) {
 }
 
 /** Menerapkan satu frame animasi ke rig. */
-export function driveRig(rig: Rig, frame: Frame, opts: { organs: Record<OrganId, boolean>; skinOpacity: number }) {
+export function driveRig(rig: Rig, frame: Frame, opts: { organs: Record<OrganId, boolean>; skinOpacity: number; cut?: boolean }) {
   const p = frame.pose
   const spec = frame.spec
   for (const part of rig.parts) {
@@ -193,10 +210,17 @@ export function driveRig(rig: Rig, frame: Frame, opts: { organs: Record<OrganId,
   }
 
   for (const m of rig.foldMaterials) m.emissiveIntensity = frame.vibrating ? 0.6 + 0.4 * Math.sin(frame.t * 60) : 0
+  const solid = opts.skinOpacity > 0.98
   for (const m of rig.skinMaterials) {
-    m.opacity = opts.skinOpacity
+    m.opacity = solid ? 1 : opts.skinOpacity
     m.visible = opts.skinOpacity > 0.01
+    m.transparent = !solid
+    m.depthWrite = solid
   }
+  for (const m of rig.airMaterials) m.opacity = 0.08 + 0.3 * frame.nasalAmount
+  for (const o of rig.sections) o.visible = !!opts.cut
+  rig.face.uLip.value.set(...p.lips.upper, ...p.lips.lower)
+  rig.face.uFace.value.set(p.jaw, p.lips.round)
 
   if (rig.tongueMode === 'bones') {
     // tulang diproses berurutan induk → anak, jadi rantai tulang (bukan hanya tulang sejajar) tetap benar

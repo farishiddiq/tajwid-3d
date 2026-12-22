@@ -7,7 +7,7 @@ bisa diganti kapan saja tanpa mengubah data pose maupun efek (partikel udara, ge
 
 File contoh yang sudah memenuhi kontrak (buka di Blender untuk melihat struktur):
 
-- `public/models/head-3d.glb` — **model bawaan aplikasi**: kepala 3D utuh dan simetris, dengan lengkung gigi lengkap, langit-langit berbentuk kubah, dan lidah bertulang (dibuat dengan `npm run model:build`). Titik awal terbaik untuk diganti/diperhalus artist.
+- `public/models/head-3d.glb` — **model bawaan aplikasi**: kepala 3D utuh dan simetris berproporsi asli, lengkap dengan wajah, rongga hidung berkonka, lengkung gigi, langit-langit berbentuk kubah, tenggorokan, dan lidah bertulang (dibuat dengan `npm run model:build`). Titik awal terbaik untuk diganti/diperhalus artist.
 - `public/models/sample-bones.glb` — lidah dengan 13 tulang (cara yang disarankan)
 - `public/models/sample-morphs.glb` — lidah dengan morph target per pose
 - `public/models/sample-bones-draco.glb` — sama dengan versi tulang, terkompresi Draco
@@ -18,7 +18,7 @@ File contoh yang sudah memenuhi kontrak (buka di Blender untuk melihat struktur)
 | --- | --- |
 | Sumbu | **x = ke depan** (arah bibir), **y = ke atas**, z = ke samping |
 | Potongan | **Kepala utuh simetris** terhadap bidang tengah **z = 0** (disarankan) — aplikasi memotongnya sendiri secara sagital dan menggambar penampang padat (tombol "Potongan / Utuh"). Setengah kepala kiri (z ≤ 0) juga diterima. Setiap mesh organ sebaiknya **tertutup rapat** (watertight) agar penampangnya terisi. |
-| Skala | 1 unit ≈ 1,6 cm. Tinggi kepala ±10 unit (y −4,4 … 6,0), dari tengkuk ke ujung hidung ±8,6 unit (x −3,6 … 5,0). |
+| Skala | 1 unit ≈ 2 cm. Tinggi kepala + leher ±14 unit (y −5,6 … 8,4; dagu ±−2,4), dari belakang kepala ke ujung hidung ±10,8 unit (x −5,6 … 5,2), lebar ±8 unit. |
 | Titik acuan | Ujung gigi seri atas ±(3,55; −0,07). Bibir atas ±(4,05; 0,5). Engsel langit-langit lunak (0,55; 1,70). Pita suara y = −2,65. |
 
 Blender memakai Z-atas; eksportir glTF Blender (opsi **+Y Up**, bawaan) sudah mengubahnya otomatis.
@@ -49,6 +49,20 @@ Akhiran gaya Blender seperti `.001` atau `_kiri` boleh. Anak dari sebuah node ot
 | `throat` | dinding faring, laring, epiglotis | diam |
 | `vocal_folds_l`, `vocal_folds_r` | pita suara kiri & kanan (atau satu `vocal_folds` untuk model setengah) | **skala z = tingkat penutupan** (0,08 … 1). Origin di dinding samping (z ≈ ∓0,42); mesh memanjang ke arah garis tengah dan menyentuhnya (z = 0) saat skala 1. |
 | `nasal` | rongga hidung (volume udara) | diam; sebaiknya material transparan kebiruan |
+
+### Akhiran khusus (opsional)
+
+Tanpa akhiran ini aplikasi tetap menggambar penampang padat satu warna secara otomatis. Dengan akhiran ini, penampangnya
+bisa bergaya atlas anatomi (kulit, lemak, otot, tulang, sumsum, dan seterusnya):
+
+| Nama node mengandung | Arti |
+| --- | --- |
+| `_section` | mesh **datar** di bidang z ≈ 0, menghadap +z. Hanya tampil saat mode Potongan dan menggantikan penutup potongan otomatis organ itu. Satu mesh per jaringan; lapisan dalam digeser ±0,004 unit ke depan. |
+| `_lining` | dinding rongga (mulut, hidung, tenggorokan) dengan normal menghadap ke **udara**, jadi hanya terlihat dari dalam. Tidak perlu tertutup rapat. |
+
+Nama material menentukan rupa jaringannya: `kulit`, `lemak`, `otot`, `mukosa`, `gusi`, `langit`, `bibir`, `lidah`, `otot_lidah`,
+`gigi`, `tulang`, `sumsum`, `rawan`, `otak`, `kecil` (otak kecil), `putih` (materi putih), `cairan`, `lipatan` (pita suara), `udara`.
+Untuk mesh `_section`, awali dengan `irisan_` (mis. `irisan_tulang`).
 
 ## 3. Lidah
 

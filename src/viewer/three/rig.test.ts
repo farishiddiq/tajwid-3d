@@ -105,8 +105,8 @@ describe('rig — morph target', () => {
   })
 })
 
-describe('model kepala 3D bawaan (head-3d.glb)', () => {
-  const rig = buildRig(buildHeadModel({ step: 0.16 }))
+describe('model kepala 3D bawaan (head-3d.glb)', async () => {
+  const rig = buildRig(await buildHeadModel({ step: 0.16 }))
   it('memenuhi kontrak model artist', () => {
     expect(rig.report.missing).toEqual([])
     expect(rig.report.tongueMode).toBe('bones')
@@ -115,6 +115,24 @@ describe('model kepala 3D bawaan (head-3d.glb)', () => {
     const box = new THREE.Box3().setFromObject(rig.root)
     expect(box.max.z).toBeGreaterThan(2)
     expect(Math.abs(box.max.z + box.min.z)).toBeLessThan(0.3)
+  })
+  it('penyederhanaan mesh tidak menyisakan segitiga yang menusuk organ', () => {
+    const P = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), face = new THREE.Vector3()
+    const broken: string[] = []
+    rig.root.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !/^(nasal_konka|nasal_udara|jaw_tulang|palate_mukosa|throat_)/.test(o.name)) return
+      const { position, normal } = o.geometry.attributes, idx = o.geometry.index!.array
+      for (let t = 0; t < idx.length; t += 3) {
+        P.forEach((v, k) => v.fromBufferAttribute(position, idx[t + k]))
+        face.crossVectors(P[1].sub(P[0]), P[2].sub(P[0]))
+        const area = face.length() / 2
+        n.set(0, 0, 0)
+        for (let k = 0; k < 3; k++) n.add(new THREE.Vector3().fromBufferAttribute(normal, idx[t + k]))
+        // hanya segitiga yang jelas terbalik dan jelas terlihat
+        if (area > 0.03 && face.dot(n) < 0) broken.push(`${o.name} #${t / 3} luas ${area.toFixed(3)}`)
+      }
+    })
+    expect(broken).toEqual([])
   })
   it('pita suara kiri & kanan menutup bersama pada hamzah', () => {
     const { frame } = drive(rig, 'hamzah')

@@ -12,7 +12,7 @@ import { DEPTH, organLabel, PROFILE, tongueLabel, type OrganId, type V3 } from '
 import type { Sequence } from '../../engine/sequence'
 import type { AnimSpec } from '../../engine/spec'
 import { useApp } from '../../store'
-import { CAMERA_PRESETS, DEFAULT_PRESET, type CameraSync, type ViewerController } from '../controller'
+import { CAMERA_PRESETS, DEFAULT_PRESET, presetView, type CameraSync, type ViewerController } from '../controller'
 import ArtistAnatomy from './ArtistAnatomy'
 import Calibration from './Calibration'
 import { Breath, ContactGlow, GapMarker, InhirafArrow, Istithalah, Ithbaq, RaiseArrow, Streams, TipFocus, Vibration, Waves } from './effects'
@@ -241,14 +241,14 @@ function CameraRig({ controller, sync }: { controller: ViewerController; sync?: 
 
   useEffect(() => {
     // sudut yang diminta sebelum kanvas siap langsung dipakai, tanpa animasi
-    const first = CAMERA_PRESETS[controller.cameraRequest.preset]
+    const first = presetView(controller.cameraRequest.preset, useApp.getState().cut)
     if (controls.current && controller.cameraRequest.nonce > 0) {
       camera.position.set(...first.position)
       controls.current.target.set(...first.target)
       controls.current.update()
     }
     return controller.onCamera(() => {
-      const p = CAMERA_PRESETS[controller.cameraRequest.preset]
+      const p = presetView(controller.cameraRequest.preset, useApp.getState().cut)
       const c = controls.current
       if (!c) return
       anim.current = {
@@ -296,7 +296,7 @@ function CameraRig({ controller, sync }: { controller: ViewerController; sync?: 
       enableDamping
       dampingFactor={0.12}
       minDistance={0.3}
-      maxDistance={30}
+      maxDistance={40}
       onStart={() => (interacting.current = true)}
       onEnd={() => {
         // biarkan damping selesai lalu berhenti menulis

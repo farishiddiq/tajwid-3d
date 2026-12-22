@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import type { OrganId } from '../../anatomy/shapes'
 import { capMaterial } from './materials'
+import { isLining, isSection } from './rig'
 
 interface Cap {
   source: THREE.Mesh
@@ -53,11 +54,24 @@ export class SectionCaps {
   constructor(root: THREE.Object3D, clipPlane: THREE.Plane, organOf?: Map<THREE.Object3D, OrganId>) {
     this.root = root
     const meshes: THREE.Mesh[] = []
+    // organ yang sudah membawa penampang sendiri tidak perlu ditutup lagi
+    const own = new Set<OrganId>()
+    root.traverse((o) => {
+      const organ = organOf?.get(o)
+      if (organ && isSection(o)) own.add(organ)
+    })
+    const box = new THREE.Box3()
     root.traverse((o) => {
       const m = o as THREE.Mesh
-      if (!m.isMesh || o.userData.capHelper) return
+      if (!m.isMesh || o.userData.capHelper || isLining(o) || isSection(o)) return
+      const organ = organOf?.get(o)
+      if (organ && own.has(organ)) return
       const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material
       if (mat.transparent) return // kulit & rongga hidung transparan: tanpa tutup
+      // yang tidak menyentuh bidang potong tidak punya penampang
+      m.geometry.computeBoundingBox()
+      box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld)
+      if (box.min.z > -0.002 || box.max.z < 0.002) return
       meshes.push(m)
     })
     meshes.forEach((mesh, i) => {

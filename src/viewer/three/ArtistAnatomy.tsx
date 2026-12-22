@@ -7,12 +7,14 @@ import type { ModelConfig } from '../../anatomy/modelSpec'
 import { organLabel, tongueLabel } from '../../anatomy/shapes'
 import { useApp } from '../../store'
 import { useFrameCtx, type HoverFn } from './frameCtx'
-import { buildRig, driveRig } from './rig'
+import { buildRig, driveRig, isLining, isSection } from './rig'
 import { SectionCaps } from './sectionCaps'
 
 const DRACO_PATH = `${import.meta.env.BASE_URL}draco/`
 /** menyisakan z ≤ 0 (setengah kiri), bidang potong menghadap kamera samping */
 const CUT_PLANE = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)
+
+const DIR = new THREE.Vector3()
 
 /** Model glTF dari 3D artist, digerakkan oleh data pose & frame yang sama dengan model prosedural. */
 export default function ArtistAnatomy({ url, config, onHover }: { url: string; config: ModelConfig; onHover: HoverFn }) {
@@ -35,10 +37,10 @@ export default function ArtistAnatomy({ url, config, onHover }: { url: string; c
     const planes = cut ? [CUT_PLANE] : []
     rig.root.traverse((o) => {
       const m = o as THREE.Mesh
-      if (!m.isMesh || o.userData.capHelper) return
+      if (!m.isMesh || o.userData.capHelper || isSection(o)) return
       for (const material of Array.isArray(m.material) ? m.material : [m.material]) {
         material.clippingPlanes = planes
-        material.side = cut || material.transparent ? THREE.DoubleSide : THREE.FrontSide
+        material.side = isLining(o) ? THREE.FrontSide : cut || material.transparent || rig.skinMaterials.includes(material) ? THREE.DoubleSide : THREE.FrontSide
         material.needsUpdate = true
       }
     })
@@ -46,9 +48,11 @@ export default function ArtistAnatomy({ url, config, onHover }: { url: string; c
 
   const caps = useMemo(() => new SectionCaps(rig.root, CUT_PLANE, rig.organOf), [rig])
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const s = useApp.getState()
-    driveRig(rig, get(), { organs: s.organs, skinOpacity: s.skinOpacity })
+    // dipotong & dilihat dari sisi potongan: kepala padat seperti atlas; dari depan/atas/luar kulit kembali tembus pandang
+    const facing = cut ? THREE.MathUtils.smoothstep(-camera.getWorldDirection(DIR).z, 0.3, 0.62) : 0
+    driveRig(rig, get(), { organs: s.organs, skinOpacity: THREE.MathUtils.lerp(s.skinOpacity, s.skinOpacityCut, facing), cut })
     caps.update(cut)
   })
 
