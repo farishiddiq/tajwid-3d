@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { getHukum } from '../content/hukum'
 import { BEAT, stepAt, type Sequence } from '../engine/sequence'
 import type { Timeline } from '../engine/timeline'
@@ -17,10 +17,17 @@ export default function ReadingBar({ seq, timeline, hideRule }: { seq: Sequence;
     const n = seq.text.replace(/[ً-ٰٟۖ-ۭ]/g, '').length
     return n > 60 ? 'xs' : n > 34 ? 'sm' : n > 16 ? 'md' : 'lg'
   }, [seq.text])
+  const teks = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    const p = teks.current
+    const aktif = p?.querySelector<HTMLElement>('span')
+    if (!p || p.scrollHeight <= p.clientHeight) return
+    p.scrollTop = aktif ? aktif.offsetTop - p.offsetTop - p.clientHeight / 2 + aktif.offsetHeight / 2 : 0
+  }, [step])
   const beatPos = Math.min(step.beats, (t - step.start) / BEAT)
   return (
     <div className="reading">
-      <p className={`reading__text reading__text--${size}`} lang="ar" dir="rtl">
+      <p ref={teks} className={`reading__text reading__text--${size}`} lang="ar" dir="rtl">
         {idle ? (
           seq.text
         ) : (

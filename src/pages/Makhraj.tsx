@@ -1,5 +1,6 @@
 import { ArrowRight, Info, Play } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Lembar from '../components/Lembar'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Ar, Kepala, ReportButton } from '../components/common'
 import { areas, getLetter, getMakhraj, lettersOfMakhraj, makhrajNote, makhrajOfArea, makhrajPoints } from '../content'
@@ -70,6 +71,12 @@ export default function MakhrajPage() {
     [controller],
   )
 
+  const putar = (id: string) => {
+    setQueue(null)
+    setLetterId(id)
+    setTimeout(() => controller.timeline.restart(), 0)
+  }
+
   const letter = getLetter(letterId)!
   const spec = useMemo(() => buildSpec(letterId), [letterId])
   const markers = makhrajPoints.map((m) => ({ id: m.id, point: m.point, label: m.name, active: m.id === mk.id }))
@@ -122,7 +129,21 @@ export default function MakhrajPage() {
         <Viewer spec={spec} controller={controller} autoPlay keyboard markers={markers} onMarker={(id) => navigate(`/makhraj/${id}`)} title={queue ? `Memutar semua… (${queue.length} lagi)` : undefined} />
       </section>
 
-      <aside className="side card">
+      <Lembar
+        judul={mk.name}
+        tombol="Penjelasan"
+        tutupSaat={playingAll}
+        intip={() => (
+          <div className="lembar__baris" role="group" aria-label="Huruf di makhraj ini">
+            {lettersOfMakhraj(mk.id).map((l) => (
+              <button key={l.id} className={`letterbtn${l.id === letterId ? ' letterbtn--on' : ''}`} onClick={() => putar(l.id)}>
+                <Ar>{l.char}</Ar>
+                <span>{l.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      >
         <div className="judul">
           <span className="eyebrow">
             Makhraj {mk.id} · {areas.find((a) => a.id === mk.area)?.name}
@@ -133,16 +154,16 @@ export default function MakhrajPage() {
           <Ar className="ar--md">{mk.arabic}</Ar>
         </p>
         <p>{mk.animation}</p>
+        {/* di HP daftar area tidak tampil; tombolnya pindah ke sini */}
+        <button className="btn btn--ghost hanya-hp" onClick={() => playArea(mk.area)}>
+          <Play size={13} weight="fill" /> Putar semua huruf area {areas.find((a) => a.id === mk.area)?.name}
+        </button>
         <div className="row-wrap">
           {lettersOfMakhraj(mk.id).map((l) => (
             <button
               key={l.id}
               className={`letterbtn${l.id === letterId ? ' letterbtn--on' : ''}`}
-              onClick={() => {
-                setQueue(null)
-                setLetterId(l.id)
-                setTimeout(() => controller.timeline.restart(), 0)
-              }}
+              onClick={() => putar(l.id)}
             >
               <Ar>{l.char}</Ar>
               <span>{l.name}</span>
@@ -155,7 +176,7 @@ export default function MakhrajPage() {
           </Link>
           <ReportButton context={`Makhraj ${mk.id}: ${mk.name}`} />
         </div>
-      </aside>
+      </Lembar>
     </div>
   )
 }

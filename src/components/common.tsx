@@ -1,6 +1,7 @@
 import { ArrowUpRight, CaretDown, CaretLeft, CaretRight, Check, Copy, Flag } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type React from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { config, consonants, getMakhraj, letterHasSifat, madLetters, type Letter } from '../content'
 import { useApp } from '../store'
@@ -9,7 +10,7 @@ import { useApp } from '../store'
 export function Kepala({ jenis, base, id, items }: { jenis: string; base: string; id: string; items: { id: string | number; label: string }[] }) {
   const navigate = useNavigate()
   const ref = useRef<HTMLElement>(null)
-  // di HP halaman digulir: materi baru dimulai lagi dari atas
+  // layar sangat pendek masih bisa digulir: materi baru dimulai dari atas
   useEffect(() => {
     ref.current?.parentElement?.scrollTo?.(0, 0)
   }, [id])
@@ -156,7 +157,8 @@ export function ReportButton({ context }: { context: string }) {
       <button className="btn btn--ghost btn--sm lapor" onClick={() => setOpen(true)} title="Laporkan kesalahan konten">
         <Flag size={14} /> Laporkan
       </button>
-      {open && (
+      {open &&
+        createPortal(
         <div className="modal" role="dialog" aria-modal="true" aria-label="Laporkan kesalahan konten" onClick={() => setOpen(false)}>
           <div className="modal__box" onClick={(e) => e.stopPropagation()}>
             <h3>Laporkan kesalahan konten</h3>
@@ -183,8 +185,9 @@ export function ReportButton({ context }: { context: string }) {
             </div>
             {!config.reportEmail && <p className="muted small">Alamat penerima laporan belum diatur (src/content/config.json → reportEmail). Untuk sementara, salin laporan dan kirim ke tim.</p>}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   )
 }

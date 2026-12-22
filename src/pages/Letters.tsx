@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowsLeftRight, Check } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
+import Lembar from '../components/Lembar'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Ar, Kepala, LetterGrid, ReportButton, Tabs } from '../components/common'
 import {
@@ -125,11 +126,40 @@ export function LetterPage() {
         </div>
       </section>
 
-      <article className="side card" aria-labelledby="letter-title">
+      <Lembar
+        judul={`${letter.char} ${letter.name}`}
+        tombol={false}
+        intip={(buka) => (
+          <div className="lembar__baris">
+            {(
+              [
+                ['makhraj', 'Makhraj'],
+                ['sifat', `Sifat (${sifat.length})`],
+                ['salah', 'Kesalahan'],
+                ['mirip', 'Mirip'],
+              ] as [InfoTab, string][]
+            ).map(([t, label]) => (
+              <button
+                key={t}
+                className="chip"
+                onClick={() => {
+                  setTab(t)
+                  buka()
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <button className={`chip lembar__cek${learned ? ' chip--on' : ''}`} onClick={() => toggleLearned(letter.id)} aria-pressed={learned} aria-label="Tandai dipelajari">
+              <Check size={16} weight="bold" />
+            </button>
+          </div>
+        )}
+      >
         <div className="letter__top">
           <Ar className="letter__char">{letter.char}</Ar>
           <div className="letter__meta">
-            <h1 id="letter-title">
+            <h1>
               {letter.name} {showTranslit && <span className="muted">({letter.translit})</span>}
             </h1>
             <p className="muted small">
@@ -244,7 +274,7 @@ export function LetterPage() {
             </Link>
           )}
         </div>
-      </article>
+      </Lembar>
     </div>
   )
 }

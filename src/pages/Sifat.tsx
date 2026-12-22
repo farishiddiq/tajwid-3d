@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import Lembar from '../components/Lembar'
 import { Link, useParams } from 'react-router-dom'
 import { Ar, Kepala, LetterGrid, ReportButton } from '../components/common'
 import { getLetter, getSifat, lettersWithSifat, sifatList, type Letter } from '../content'
@@ -80,7 +81,7 @@ export default function SifatPage() {
         )}
       </section>
 
-      <aside className="side card">
+      <Lembar judul={`Sifat ${sifat.name}`} tombol={`${members.size} huruf menyala · penjelasan`} tutupSaat={demo}>
         <div className="judul">
           <span className="eyebrow">{sifat.group === 'single' ? 'Tidak berpasangan' : 'Sifat berpasangan'}</span>
           <h2>
@@ -114,7 +115,7 @@ export default function SifatPage() {
         <div className="side__foot">
           <ReportButton context={`Sifat ${sifat.name}`} />
         </div>
-      </aside>
+      </Lembar>
     </div>
   )
 }

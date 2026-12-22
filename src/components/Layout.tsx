@@ -1,4 +1,4 @@
-import { CornersOut, Presentation, Question } from '@phosphor-icons/react'
+import { BookOpen, CornersOut, House, Path, Presentation, Question, SquaresFour, Target } from '@phosphor-icons/react'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { config } from '../content'
@@ -24,6 +24,13 @@ const GRUP = [
   { label: 'Materi', o: 4 },
   { label: 'Alat', o: 6 },
   { label: 'Lainnya', o: 8 },
+]
+
+// bar tab HP; materi lainnya ada di lembar "Materi"
+const TAB = [
+  { to: '/', label: 'Beranda', Ikon: House },
+  { to: '/belajar', label: 'Belajar', Ikon: Path },
+  { to: '/latihan', label: 'Latihan', Ikon: Target },
 ]
 
 export const SHORTCUTS: [string, string][] = [
@@ -98,9 +105,10 @@ export default function Layout() {
           </span>
           Menu
         </button>
+        {menu && <button className="nav__tirai" aria-label="Tutup menu" onClick={() => setMenu(false)} />}
         <nav id="nav" className={`nav${menu ? ' nav--open' : ''}`} aria-label="Navigasi utama">
           {NAV.map((n, i) => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/'} style={{ '--i': i, '--o': n.o } as CSSProperties} className={({ isActive }) => `nav__link${n.hp ? ' nav__link--hp' : ''}${isActive ? ' nav__link--on' : ''}`}>
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} style={{ '--i': i, '--o': n.o } as CSSProperties} className={({ isActive }) => `nav__link${n.hp ? ' nav__link--hp' : ''}${TAB.some((t) => t.to === n.to) ? ' nav__link--tab' : ''}${isActive ? ' nav__link--on' : ''}`}>
               {n.label}
             </NavLink>
           ))}
@@ -109,6 +117,16 @@ export default function Layout() {
               {g.label}
             </span>
           ))}
+          <div className="nav__alat">
+            <button className="chip" onClick={toggleFullscreen}>
+              <CornersOut /> Layar penuh
+            </button>
+            {config.contentStatus === 'draft' && (
+              <Link to="/tentang" className="draft">
+                Draf
+              </Link>
+            )}
+          </div>
         </nav>
         <div className="header__tools">
           {config.contentStatus === 'draft' && (
@@ -138,6 +156,18 @@ export default function Layout() {
       <main id="main" className="main">
         <Outlet />
       </main>
+      <nav className="tabbar" aria-label="Menu bawah">
+        {TAB.map((t) => (
+          <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => `tabbar__item${isActive && !menu ? ' tabbar__item--on' : ''}`} onClick={() => setMenu(false)}>
+            <t.Ikon size={22} weight={!menu && (t.to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(t.to)) ? 'fill' : 'light'} />
+            {t.label}
+          </NavLink>
+        ))}
+        <button className={`tabbar__item${menu || !TAB.some((t) => (t.to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(t.to))) ? ' tabbar__item--on' : ''}`} onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="nav">
+          {menu ? <BookOpen size={22} weight="fill" /> : <SquaresFour size={22} />}
+          Materi
+        </button>
+      </nav>
       {help && (
         <div className="modal" role="dialog" aria-modal="true" aria-label="Pintasan keyboard" onClick={() => setHelp(false)}>
           <div className="modal__box" onClick={(e) => e.stopPropagation()}>

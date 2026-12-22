@@ -1,5 +1,6 @@
 import { Info } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
+import Lembar from '../components/Lembar'
 import { Ar, ReportButton, Tabs } from '../components/common'
 import { tafkhim, type Rule, type Variant } from '../content'
 import { buildSpec } from '../engine/spec'
@@ -122,7 +123,8 @@ export default function TafkhimPage() {
             </div>
           )}
         </section>
-        <aside className="side card">
+        <Lembar judul={cur ? cur.title : tafkhim.levels.title} tombol="Kaidah & contoh ayat">
+          <p className="hanya-hp muted small">{tafkhim.intro}</p>
           {cur && set && (
             <>
               <h2>{cur.title}</h2>
@@ -154,7 +156,7 @@ export default function TafkhimPage() {
           <div className="side__foot">
             <ReportButton context={`Tafkhim/tarqiq: ${t.label}`} />
           </div>
-        </aside>
+        </Lembar>
       </div>
     </div>
   )

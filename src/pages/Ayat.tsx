@@ -1,5 +1,6 @@
 import { CaretLeft, CaretRight, Play } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
+import Lembar from '../components/Lembar'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import BacaanWarna from '../components/BacaanWarna'
 import { Ar, Bidi, ReportButton } from '../components/common'
@@ -27,6 +28,7 @@ export default function AyatPage() {
   const controller = useMemo(() => new ViewerController(), [])
   const hits = a.hits.filter((h) => kata === null || h.word === kata || (h.start < a.words[kata].end && h.end > a.words[kata].start))
   const unik = [...new Map(hits.map((h) => [kata === null ? h.rule : `${h.rule}${h.start}`, h])).values()]
+  const pilih = (i: number) => (i === kata ? controller.timeline.restart() : setPilihan({ kunci, kata: i }))
   const pindah = (d: number) => navigate(`/ayat/${s.no}/${no + d}`)
   return (
     <div className="page ws ws--ayat">
@@ -54,8 +56,12 @@ export default function AyatPage() {
       <section className="ws__main">
         <Viewer spec={FALLBACK} seq={seq} controller={controller} autoPlay keyboard title={`${s.nama} ayat ${no}`} />
       </section>
-      <aside className="side card">
-        <BacaanWarna analysis={a} aktif={kata} nomor={no} onPilih={(i) => (i === kata ? controller.timeline.restart() : setPilihan({ kunci, kata: i }))} />
+      <Lembar
+        judul={`${s.nama} ayat ${no}`}
+        tombol={`Hukum (${unik.length})`}
+        intip={() => <BacaanWarna analysis={a} aktif={kata} nomor={no} onPilih={pilih} />}
+      >
+        <BacaanWarna analysis={a} aktif={kata} nomor={no} onPilih={pilih} />
         <div className="side__body">
           {kata === null ? (
             <p className="muted small">Ketuk satu kata untuk melihat hukum dan alasannya. Hukum dalam ayat ini:</p>
@@ -88,7 +94,7 @@ export default function AyatPage() {
           <span className="muted small">Teks: Tanzil Project, rasm Uthmani</span>
           <ReportButton context={`${s.nama} ayat ${no}`} />
         </div>
-      </aside>
+      </Lembar>
     </div>
   )
 }

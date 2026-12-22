@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import Lembar from '../components/Lembar'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Ar, Bidi } from '../components/common'
 import { comparePairs, getLetter, getMakhraj, letters, sifatList, letterHasSifat, type Variant } from '../content'
@@ -41,7 +42,7 @@ export default function ComparePage() {
   const tafkhimDiff = sa.tafkhim !== sb.tafkhim
 
   return (
-    <div className="page">
+    <div className="page page--compare">
       <div className="page__head page__head--row">
         <div className="judul">
           <span className="eyebrow">Kamera & animasi tersinkron</span>
@@ -94,7 +95,7 @@ export default function ComparePage() {
           <PlaybackControls timeline={ca.timeline} />
         </div>
       </div>
-      <div className="side card">
+      <Lembar judul="Bedanya" tombol="Lihat bedanya">
         <h2>Bedanya</h2>
         {preset && <p>{preset.explanation}</p>}
         <ul className="list side__body">
@@ -113,7 +114,7 @@ export default function ComparePage() {
             </li>
           ))}
         </ul>
-      </div>
+      </Lembar>
       </div>
     </div>
   )

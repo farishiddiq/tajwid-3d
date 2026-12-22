@@ -11,8 +11,11 @@ export default function BelajarPage() {
   const t = kurikulum.find((x) => x.id === tab)!
   const list = pelajaranOf(t)
   const lulus = list.filter((x) => p.selesai(x.id)).length
+  // di HP hanya satu unit yang tampil: yang dipilih, atau yang berisi pelajaran berikutnya
+  const [pilihUnit, setPilihUnit] = useState<string | null>(null)
+  const unit = t.unit.find((u) => u.id === pilihUnit) ?? t.unit.find((u) => u.pelajaran.some((x) => x.id === p.berikut?.id)) ?? t.unit[0]
   return (
-    <div className="page">
+    <div className="page page--jalur">
       <div className="page__head page__head--row">
         <div className="judul">
           <span className="eyebrow">
@@ -45,9 +48,16 @@ export default function BelajarPage() {
             </Link>
           )}
         </div>
+        <div className="unit-pilih hanya-hp" role="group" aria-label="Pilih unit">
+          {t.unit.map((u) => (
+            <button key={u.id} className={`chip${u.id === unit.id ? ' chip--on' : ''}`} onClick={() => setPilihUnit(u.id)} aria-pressed={u.id === unit.id}>
+              {u.nama}
+            </button>
+          ))}
+        </div>
         <div className="jalur__scroll"><div className="jalur__units">
           {t.unit.map((u) => (
-            <section key={u.id} className="unit">
+            <section key={u.id} className={`unit${u.id === unit.id ? ' unit--kini' : ''}`}>
               <h3>{u.nama}</h3>
               <ol>
                 {u.pelajaran.map((x) => {

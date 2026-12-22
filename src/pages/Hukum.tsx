@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import Lembar from '../components/Lembar'
 import { Link, useParams } from 'react-router-dom'
 import { Ar, Bidi, Kepala, ReportButton } from '../components/common'
 import { getLetter } from '../content'
@@ -47,7 +48,15 @@ export default function HukumPage() {
           ))}
         </div>
       </section>
-      <aside className="side card">
+      <Lembar
+        judul={h.nama}
+        tombol="Cara membaca & yang keliru"
+        intip={() => (
+          <Link className="btn lembar__aksi" to={`/latihan?hukum=${h.id}`}>
+            Latih
+          </Link>
+        )}
+      >
         <div className="judul" style={{ '--titik': h.warna } as CSSProperties}>
           <span className="eyebrow">{KELOMPOK.find((k) => k.id === h.kelompok)!.nama}</span>
           <h2>
@@ -101,7 +110,7 @@ export default function HukumPage() {
           </Link>
           <ReportButton context={`Hukum ${h.nama}`} />
         </div>
-      </aside>
+      </Lembar>
     </div>
   )
 }
