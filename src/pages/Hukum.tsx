@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Ar, Bidi, ReportButton } from '../components/common'
+import { Link, useParams } from 'react-router-dom'
+import { Ar, Bidi, Kepala, ReportButton } from '../components/common'
 import { getLetter } from '../content'
 import { getHukum, hukumList, isHukum, KELOMPOK } from '../content/hukum'
 import { contohOf, namaRef } from '../content/kurikulum'
@@ -13,7 +13,6 @@ const FALLBACK = buildSpec('hamzah')
 
 export default function HukumPage() {
   const { id = '' } = useParams()
-  const navigate = useNavigate()
   const h = getHukum(isHukum(id) ? id : 'izhar_halqi')
   const contoh = contohOf(h.id)
   const [i, setI] = useState(0)
@@ -23,13 +22,7 @@ export default function HukumPage() {
   const controller = useMemo(() => new ViewerController(), [])
   return (
     <div className="page ws ws--hukum">
-      <select className="show-sm pilih" value={h.id} onChange={(e) => navigate(`/hukum/${e.target.value}`)} aria-label="Pilih hukum">
-        {hukumList.map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.nama}
-          </option>
-        ))}
-      </select>
+      <Kepala jenis="hukum" base="/hukum" id={h.id} items={hukumList.map((x) => ({ id: x.id, label: x.nama }))} />
       <nav className="rail rail--list" aria-label="Daftar hukum">
         {KELOMPOK.map((k) => (
           <div key={k.id} className="hk">

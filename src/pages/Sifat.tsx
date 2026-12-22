@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Ar, LetterGrid, ReportButton } from '../components/common'
+import { Link, useParams } from 'react-router-dom'
+import { Ar, Kepala, LetterGrid, ReportButton } from '../components/common'
 import { getLetter, getSifat, lettersWithSifat, sifatList, type Letter } from '../content'
 import { buildSpec } from '../engine/spec'
 import { ViewerController } from '../viewer/controller'
@@ -16,7 +16,6 @@ const PAIR_SETS: { id: string; title: string; ids: string[] }[] = [
 
 export default function SifatPage() {
   const { id = 'hams' } = useParams()
-  const navigate = useNavigate()
   const sifat = getSifat(id) ?? sifatList[0]
   const [demo, setDemo] = useState(sifat.demo[0])
   const controller = useMemo(() => new ViewerController(), [])
@@ -36,13 +35,7 @@ export default function SifatPage() {
 
   return (
     <div className="page ws ws--sifat">
-      <select className="show-sm pilih" value={sifat.id} onChange={(e) => navigate(`/sifat/${e.target.value}`)} aria-label="Pilih sifat">
-        {sifatList.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.name} — {s.meaning}
-          </option>
-        ))}
-      </select>
+      <Kepala jenis="sifat" base="/sifat" id={sifat.id} items={sifatList.map((s) => ({ id: s.id, label: `${s.name} — ${s.meaning}` }))} />
       <nav className="rail rail--list" aria-label="Pilih sifat">
         <div className="rail__h">Berpasangan</div>
         {PAIR_SETS.map((ps) => (

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowsLeftRight, Check } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Ar, LetterGrid, ReportButton, Tabs } from '../components/common'
+import { Ar, Kepala, LetterGrid, ReportButton, Tabs } from '../components/common'
 import {
   getArea, getLetter, getMakhraj, HARAKAT, harakatText, lettersOfMakhraj, neighbours, sifatOfLetter, letters, type Harakat, type Variant,
 } from '../content'
@@ -82,13 +82,7 @@ export function LetterPage() {
 
   return (
     <div className="page ws ws--letter">
-      <select className="show-sm pilih" value={letter.id} onChange={(e) => navigate(`/huruf/${e.target.value}`)} aria-label="Pilih huruf">
-        {letters.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.char} — {l.name}
-          </option>
-        ))}
-      </select>
+      <Kepala jenis="huruf" base="/huruf" id={letter.id} items={letters.map((l) => ({ id: l.id, label: `${l.char} — ${l.name}` }))} />
       <aside className="rail" aria-label="Pilih huruf">
         <div className="rail__h">Pilih huruf</div>
         <LetterGrid size="mini" cols={4} activeId={letter.id} />
@@ -240,12 +234,12 @@ export function LetterPage() {
           <ReportButton context={`Huruf ${letter.name} (${letter.char})`} />
           <span className="spacer" />
           {prev && (
-            <Link className="btn btn--ghost btn--sm" to={`/huruf/${prev.id}`} title={`Sebelumnya: ${prev.name} (←)`}>
+            <Link className="btn btn--ghost btn--sm letter__geser" to={`/huruf/${prev.id}`} title={`Sebelumnya: ${prev.name} (←)`}>
               <ArrowLeft size={14} /> <Ar className="ar--inline">{prev.char}</Ar>
             </Link>
           )}
           {next && (
-            <Link className="btn btn--ghost btn--sm" to={`/huruf/${next.id}`} title={`Berikutnya: ${next.name} (→)`}>
+            <Link className="btn btn--ghost btn--sm letter__geser" to={`/huruf/${next.id}`} title={`Berikutnya: ${next.name} (→)`}>
               <Ar className="ar--inline">{next.char}</Ar> <ArrowRight size={14} />
             </Link>
           )}

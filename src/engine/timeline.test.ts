@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DURATION, Timeline } from './timeline'
+import { DURATION, Timeline, nextSpeed } from './timeline'
 
 const siap = () => {
   const tl = new Timeline()
@@ -24,4 +24,10 @@ describe('loop', () => {
     expect(tl.state).toMatchObject({ playing: false, t: DURATION })
     expect(selesai).toHaveBeenCalledTimes(1)
   })
+})
+
+it('tombol kecepatan di HP berputar 1x, 0.5x, 0.25x, lalu kembali', () => {
+  expect(nextSpeed(1)).toBe(0.5)
+  expect(nextSpeed(0.5)).toBe(0.25)
+  expect(nextSpeed(0.25)).toBe(1)
 })

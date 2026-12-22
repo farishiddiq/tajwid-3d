@@ -63,6 +63,9 @@ export default function PelajaranPage() {
     setI(0)
   }, [id])
   useEffect(() => {
+    document.querySelector('.ws--belajar')?.scrollTo?.(0, 0)
+  }, [i])
+  useEffect(() => {
     if (tahap !== 'kartu') return
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement

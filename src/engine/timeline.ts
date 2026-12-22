@@ -8,6 +8,9 @@ export const PHASES: { id: PhaseId; label: string; start: number; end: number }[
 export const DURATION = 3.2
 export const SPEEDS = [0.25, 0.5, 1] as const
 
+/** satu tombol kecepatan (HP): 1x → 0.5x → 0.25x → 1x */
+export const nextSpeed = (speed: number) => SPEEDS[(SPEEDS.indexOf(speed as (typeof SPEEDS)[number]) + SPEEDS.length - 1) % SPEEDS.length]
+
 export function phaseAt(t: number) {
   return PHASES.find((p) => t < p.end) ?? PHASES[PHASES.length - 1]
 }

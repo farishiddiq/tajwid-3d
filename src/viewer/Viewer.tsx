@@ -1,4 +1,4 @@
-import { ArrowCounterClockwise, CameraRotate, Cube, Info, Pause, Play, Repeat, Scissors } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CameraRotate, Cube, Info, Pause, Play, Repeat, Scissors, SlidersHorizontal, X } from '@phosphor-icons/react'
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { LEGEND, FX } from '../anatomy/palette'
 import { ORGANS } from '../anatomy/shapes'
@@ -6,7 +6,7 @@ import Berbayar from '../components/Berbayar'
 import { getHukum } from '../content/hukum'
 import { describeSequence, stepAt, type Sequence } from '../engine/sequence'
 import { describeSpec, type AnimSpec } from '../engine/spec'
-import { DURATION, LETTER_SEGMENTS, SPEEDS, phaseAt, type Timeline } from '../engine/timeline'
+import { DURATION, LETTER_SEGMENTS, SPEEDS, nextSpeed, phaseAt, type Timeline } from '../engine/timeline'
 import { useApp } from '../store'
 import { CAMERA_PRESETS, DEFAULT_PRESET, type CameraPreset, type CameraSync, type ViewerController } from './controller'
 import ReadingBar from './ReadingBar'
@@ -74,6 +74,8 @@ export default function Viewer({ spec, seq = null, camera, cutOverride = null, v
   const use3D = renderMode === '3d' || (renderMode === 'auto' && hasWebGL())
   const [panel, setPanel] = useState<'none' | 'layers' | 'legend' | 'alt'>('none')
   const playKey = seq?.key ?? spec.key
+  // HP: kamera, lapisan, dan kontrol tambahan disembunyikan sampai diminta
+  const [atur, setAtur] = useState(false)
 
   useEffect(() => {
     controller.timeline.setSpeed(defaultSpeed)
@@ -160,7 +162,7 @@ export default function Viewer({ spec, seq = null, camera, cutOverride = null, v
   const fallback = <Viewer2D spec={spec} seq={seq} controller={controller} hideLabels={hideLabels} markers={markers} onMarker={onMarker} />
 
   return (
-    <div className={`viewer${compact ? ' viewer--compact' : ''}`}>
+    <div className={`viewer${compact ? ' viewer--compact' : ''}${atur ? ' viewer--atur' : ''}`}>
       <div className="viewer__stage" role="img" aria-label={hideLabels ? 'Animasi makhraj (label disembunyikan untuk kuis)' : description}>
         {use3D ? (
           <GLBoundary fallback={fallback}>
@@ -193,6 +195,16 @@ export default function Viewer({ spec, seq = null, camera, cutOverride = null, v
           </div>
         )}
         <div className="viewer__panelbtns">
+          <button
+            className={`chip viewer__atur${atur ? ' chip--on' : ''}`}
+            onClick={() => {
+              setAtur(!atur)
+              setPanel('none')
+            }}
+            aria-expanded={atur}
+          >
+            {atur ? <X size={14} /> : <SlidersHorizontal size={14} />} {atur ? 'Tutup' : 'Atur'}
+          </button>
           <button className={`chip${panel === 'layers' ? ' chip--on' : ''}`} onClick={() => setPanel(panel === 'layers' ? 'none' : 'layers')} aria-expanded={panel === 'layers'}>
             Lapisan
           </button>
@@ -243,7 +255,7 @@ export function PlaybackControls({ timeline, compact }: { timeline: Timeline; co
       <button className="btn btn--icon" onClick={() => timeline.toggle()} aria-label={s.playing ? 'Jeda (spasi)' : 'Putar (spasi)'} title="Putar/jeda (Spasi)">
         {s.playing ? <Pause weight="fill" /> : <Play weight="fill" />}
       </button>
-      <button className="btn btn--icon btn--ghost" onClick={() => timeline.restart()} aria-label="Ulang dari awal" title="Ulang (Enter)">
+      <button className="btn btn--icon btn--ghost playback__ulang" onClick={() => timeline.restart()} aria-label="Ulang dari awal" title="Ulang (Enter)">
         <ArrowCounterClockwise />
       </button>
       <div className="seg" role="group" aria-label="Kecepatan">
@@ -253,9 +265,12 @@ export function PlaybackControls({ timeline, compact }: { timeline: Timeline; co
           </button>
         ))}
       </div>
-      <button className={`chip${s.loop ? ' chip--on' : ''}`} onClick={() => timeline.setLoop(!s.loop)} aria-pressed={s.loop} title="Ulang terus (L)">
+      <button className={`chip playback__loop${s.loop ? ' chip--on' : ''}`} onClick={() => timeline.setLoop(!s.loop)} aria-pressed={s.loop} title="Ulang terus (L)">
         <Repeat size={14} />
         <span className="hide-sm">Loop</span>
+      </button>
+      <button className="btn btn--icon btn--ghost playback__laju" onClick={() => timeline.setSpeed(nextSpeed(s.speed))} aria-label={`Kecepatan ${s.speed}x, ketuk untuk mengubah`}>
+        {s.speed}x
       </button>
       <div className="timeline">
         <input

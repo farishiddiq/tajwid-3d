@@ -1,7 +1,7 @@
 import { ArrowRight, Info, Play } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Ar, ReportButton } from '../components/common'
+import { Ar, Kepala, ReportButton } from '../components/common'
 import { areas, getLetter, getMakhraj, lettersOfMakhraj, makhrajNote, makhrajOfArea, makhrajPoints } from '../content'
 import { buildSpec } from '../engine/spec'
 import { ViewerController } from '../viewer/controller'
@@ -85,13 +85,7 @@ export default function MakhrajPage() {
 
   return (
     <div className="page ws ws--makhraj">
-      <select className="show-sm pilih" value={mk.id} onChange={(e) => navigate(`/makhraj/${e.target.value}`)} aria-label="Pilih makhraj">
-        {makhrajPoints.map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.id}. {m.name}
-          </option>
-        ))}
-      </select>
+      <Kepala jenis="makhraj" base="/makhraj" id={String(mk.id)} items={makhrajPoints.map((m) => ({ id: m.id, label: `${m.id}. ${m.name}` }))} />
       <aside className="rail rail--list" aria-label="Daftar 17 makhraj">
         <div className="rail__h">
           5 area · 17 makhraj{' '}

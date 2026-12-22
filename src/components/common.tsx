@@ -1,9 +1,47 @@
-import { ArrowUpRight, Check, Copy, Flag } from '@phosphor-icons/react'
-import { useState, type ReactNode } from 'react'
+import { ArrowUpRight, CaretDown, CaretLeft, CaretRight, Check, Copy, Flag } from '@phosphor-icons/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { config, consonants, getMakhraj, letterHasSifat, madLetters, type Letter } from '../content'
 import { useApp } from '../store'
+
+/** Kepala halaman materi di HP: judul sekaligus pemilih, diapit panah sebelum dan sesudah. */
+export function Kepala({ jenis, base, id, items }: { jenis: string; base: string; id: string; items: { id: string | number; label: string }[] }) {
+  const navigate = useNavigate()
+  const ref = useRef<HTMLElement>(null)
+  // di HP halaman digulir: materi baru dimulai lagi dari atas
+  useEffect(() => {
+    ref.current?.parentElement?.scrollTo?.(0, 0)
+  }, [id])
+  const i = items.findIndex((x) => String(x.id) === id)
+  const geser = (x: { id: string | number; label: string } | undefined, arah: string) =>
+    x ? (
+      <Link className="btn btn--icon btn--ghost" to={`${base}/${x.id}`} aria-label={`${jenis} ${arah}: ${x.label}`}>
+        {arah === 'sebelumnya' ? <CaretLeft /> : <CaretRight />}
+      </Link>
+    ) : (
+      <span />
+    )
+  return (
+    <nav ref={ref} className="kepala" aria-label={`Ganti ${jenis}`}>
+      {geser(items[i - 1], 'sebelumnya')}
+      {/* pemilih bawaan menimpa judul secara transparan, supaya judul panjang bisa dua baris */}
+      <span className="kepala__judul">
+        <span aria-hidden>
+          <Bidi text={items[i]?.label ?? ''} /> <CaretDown size={13} weight="bold" />
+        </span>
+        <select value={id} onChange={(e) => navigate(`${base}/${e.target.value}`)} aria-label={`Pilih ${jenis}`}>
+          {items.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+      </span>
+      {geser(items[i + 1], 'berikutnya')}
+    </nav>
+  )
+}
 
 /** Panah tombol utama, duduk di lingkarannya sendiri. */
 export function Panah() {
