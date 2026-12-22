@@ -1,7 +1,7 @@
-import { ArrowLeft, ArrowRight } from '@phosphor-icons/react'
+import { ArrowLeft } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { Bidi, ReportButton } from '../components/common'
+import { Bidi, Panah, ReportButton } from '../components/common'
 import SoalRunner from '../components/Soal'
 import { getSifat } from '../content'
 import { getHukum } from '../content/hukum'
@@ -25,6 +25,7 @@ export function Hasil({ benar, total, ulang, children }: { benar: number; total:
   return (
     <div className="page page--center">
       <div className="quiz card">
+        <span className="eyebrow">Hasil latihan</span>
         <h1>{lulus ? 'Lulus' : 'Belum lulus'}</h1>
         <p className="quiz__score num">
           {benar} / {total}
@@ -101,8 +102,11 @@ export default function PelajaranPage() {
         }}
       >
         {next && progres.terbuka(next.id) && (
-          <Link className="btn" to={`/belajar/${next.id}`}>
-            Lanjut: <Bidi text={next.judul} />
+          <Link className="btn btn--cta" to={`/belajar/${next.id}`}>
+            <span>
+              Lanjut: <Bidi text={next.judul} />
+            </span>
+            <Panah />
           </Link>
         )}
       </Hasil>
@@ -121,7 +125,7 @@ export default function PelajaranPage() {
           <Bidi text={p.judul} />
         </strong>
         <span className="langkah__bar" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={kartu.length} aria-label="Kemajuan kartu">
-          <span style={{ width: `${((i + 1) / kartu.length) * 100}%` }} />
+          <span style={{ transform: `scaleX(${(i + 1) / kartu.length})` }} />
         </span>
         <span className="muted small num">
           {i + 1}/{kartu.length}
@@ -132,9 +136,14 @@ export default function PelajaranPage() {
           <KartuView k={k} controller={controller} />
         </section>
         <aside className="side card" key={i}>
-          <h2>
-            <Bidi text={k.judul} />
-          </h2>
+          <div className="judul">
+            <span className="eyebrow">
+              Kartu {i + 1} dari {kartu.length}
+            </span>
+            <h2>
+              <Bidi text={k.judul} />
+            </h2>
+          </div>
           <div className="side__body">
             {h && (
               <span className="reading__rule" style={{ borderColor: h.warna }}>
@@ -167,8 +176,9 @@ export default function PelajaranPage() {
             <button className="btn btn--ghost" onClick={() => setI(i - 1)} disabled={i === 0}>
               Kembali
             </button>
-            <button className="btn" onClick={() => (akhir ? setTahap('soal') : setI(i + 1))}>
-              {akhir ? 'Mulai latihan' : 'Lanjut'} <ArrowRight size={14} />
+            <button className="btn btn--cta" onClick={() => (akhir ? setTahap('soal') : setI(i + 1))}>
+              {akhir ? 'Mulai latihan' : 'Lanjut'}
+              <Panah />
             </button>
             <ReportButton context={`Pelajaran ${p.judul}, kartu ${i + 1}: ${k.judul}`} />
           </div>

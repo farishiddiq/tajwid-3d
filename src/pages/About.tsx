@@ -11,9 +11,12 @@ export default function AboutPage() {
   const { showTranslit, setShowTranslit, defaultSpeed, setDefaultSpeed, bukaSemua, setBukaSemua, renderMode, setRenderMode } = useApp()
   const [tab, setTab] = useState<Tab>('status')
   return (
-    <div className="page">
+    <div className="page page--about">
       <div className="page__head page__head--row">
-        <h1>Tentang Tajwid 3D</h1>
+        <div className="judul">
+          <span className="eyebrow">Status, rujukan, pengaturan</span>
+          <h1>Tentang Tajwid 3D</h1>
+        </div>
         <Tabs
           value={tab}
           onChange={setTab}

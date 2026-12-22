@@ -90,7 +90,10 @@ export default function TafkhimPage() {
   return (
     <div className="page">
       <div className="page__head page__head--row">
-        <h1 title={tafkhim.intro}>Tebal & tipis</h1>
+        <div className="judul">
+          <span className="eyebrow">Tafkhim & tarqiq</span>
+          <h1 title={tafkhim.intro}>Tebal & tipis</h1>
+        </div>
         <Tabs
           value={tab}
           onChange={(v) => {

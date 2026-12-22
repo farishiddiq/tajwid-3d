@@ -36,6 +36,13 @@ export default function SifatPage() {
 
   return (
     <div className="page ws ws--sifat">
+      <select className="show-sm pilih" value={sifat.id} onChange={(e) => navigate(`/sifat/${e.target.value}`)} aria-label="Pilih sifat">
+        {sifatList.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name} — {s.meaning}
+          </option>
+        ))}
+      </select>
       <nav className="rail rail--list" aria-label="Pilih sifat">
         <div className="rail__h">Berpasangan</div>
         {PAIR_SETS.map((ps) => (
@@ -81,16 +88,12 @@ export default function SifatPage() {
       </section>
 
       <aside className="side card">
-        <select className="show-sm" value={sifat.id} onChange={(e) => navigate(`/sifat/${e.target.value}`)} aria-label="Pilih sifat">
-          {sifatList.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} — {s.meaning}
-            </option>
-          ))}
-        </select>
-        <h2>
-          {sifat.name} <Ar className="ar--md">{sifat.arabic}</Ar>
-        </h2>
+        <div className="judul">
+          <span className="eyebrow">{sifat.group === 'single' ? 'Tidak berpasangan' : 'Sifat berpasangan'}</span>
+          <h2>
+            <span className="judul__nama">{sifat.name}</span> <Ar className="ar--md">{sifat.arabic}</Ar>
+          </h2>
+        </div>
         <p className="lead small-lead">{sifat.meaning}</p>
         <div className="side__body">
           <p>{sifat.explanation}</p>

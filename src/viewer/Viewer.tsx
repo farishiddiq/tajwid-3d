@@ -279,7 +279,7 @@ export function PlaybackControls({ timeline, compact }: { timeline: Timeline; co
                 lang={p.arabic ? 'ar' : undefined}
                 onClick={() => timeline.seek(p.at)}
               >
-                {p.label}
+                <span>{p.label}</span>
               </button>
             )
           })}

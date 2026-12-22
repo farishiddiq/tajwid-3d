@@ -1,20 +1,29 @@
-import { CornersOut, List, Presentation, Question } from '@phosphor-icons/react'
-import { useEffect, useState } from 'react'
+import { CornersOut, Presentation, Question } from '@phosphor-icons/react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { config } from '../content'
 import { useApp } from '../store'
 
+// `o` = urutan di menu HP, yang dikelompokkan lewat GRUP
 const NAV = [
-  { to: '/belajar', label: 'Belajar' },
-  { to: '/ayat', label: 'Ayat' },
-  { to: '/hukum', label: 'Hukum' },
-  { to: '/huruf', label: 'Huruf' },
-  { to: '/makhraj', label: 'Makhraj' },
-  { to: '/sifat', label: 'Sifat' },
-  { to: '/bandingkan', label: 'Bandingkan' },
-  { to: '/tafkhim', label: 'Tebal & tipis' },
-  { to: '/latihan', label: 'Latihan' },
-  { to: '/tentang', label: 'Tentang' },
+  { to: '/', label: 'Beranda', o: 0, hp: true },
+  { to: '/belajar', label: 'Belajar', o: 2 },
+  { to: '/ayat', label: 'Ayat', o: 5 },
+  { to: '/hukum', label: 'Hukum', o: 5 },
+  { to: '/huruf', label: 'Huruf', o: 5 },
+  { to: '/makhraj', label: 'Makhraj', o: 5 },
+  { to: '/sifat', label: 'Sifat', o: 5 },
+  { to: '/bandingkan', label: 'Bandingkan', o: 7 },
+  { to: '/tafkhim', label: 'Tebal & tipis', o: 7 },
+  { to: '/latihan', label: 'Latihan', o: 3 },
+  { to: '/tentang', label: 'Tentang', o: 9 },
+]
+
+const GRUP = [
+  { label: 'Belajar', o: 1 },
+  { label: 'Materi', o: 4 },
+  { label: 'Alat', o: 6 },
+  { label: 'Lainnya', o: 8 },
 ]
 
 export const SHORTCUTS: [string, string][] = [
@@ -83,13 +92,22 @@ export default function Layout() {
           </span>
         </Link>
         <button className="header__menu btn btn--ghost" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="nav">
-          <List /> Menu
+          <span className="burger" aria-hidden>
+            <i />
+            <i />
+          </span>
+          Menu
         </button>
         <nav id="nav" className={`nav${menu ? ' nav--open' : ''}`} aria-label="Navigasi utama">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} className={({ isActive }) => `nav__link${isActive ? ' nav__link--on' : ''}`}>
+          {NAV.map((n, i) => (
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} style={{ '--i': i, '--o': n.o } as CSSProperties} className={({ isActive }) => `nav__link${n.hp ? ' nav__link--hp' : ''}${isActive ? ' nav__link--on' : ''}`}>
               {n.label}
             </NavLink>
+          ))}
+          {GRUP.map((g) => (
+            <span key={g.label} className="nav__grup" style={{ '--o': g.o } as CSSProperties} aria-hidden>
+              {g.label}
+            </span>
           ))}
         </nav>
         <div className="header__tools">
@@ -104,7 +122,7 @@ export default function Layout() {
           <button className="btn btn--ghost btn--icon" onClick={toggleFullscreen} title="Layar penuh (F)" aria-label="Layar penuh">
             <CornersOut />
           </button>
-          <button className="btn btn--ghost btn--icon" onClick={() => setHelp(true)} title="Pintasan keyboard (?)" aria-label="Pintasan keyboard">
+          <button className="btn btn--ghost btn--icon btn--bantuan" onClick={() => setHelp(true)} title="Pintasan keyboard (?)" aria-label="Pintasan keyboard">
             <Question />
           </button>
         </div>

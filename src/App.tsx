@@ -25,7 +25,7 @@ function ScrollTop() {
 
 export default function App() {
   return (
-    <IconContext.Provider value={{ size: 17, weight: 'regular' }}>
+    <IconContext.Provider value={{ size: 17, weight: 'light' }}>
     <HashRouter>
       <ScrollTop />
       <Routes>

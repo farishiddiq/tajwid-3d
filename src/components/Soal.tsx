@@ -1,4 +1,4 @@
-import { ArrowRight, Check, X } from '@phosphor-icons/react'
+import { Check, X } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { isHukum } from '../content/hukum'
 import { buildSequence } from '../engine/sequence'
@@ -7,7 +7,7 @@ import { buildSpec } from '../engine/spec'
 import { useApp } from '../store'
 import { ViewerController } from '../viewer/controller'
 import Viewer from '../viewer/Viewer'
-import { Ar, Bidi } from './common'
+import { Ar, Bidi, Panah } from './common'
 
 function Sorotan({ arab, sorot }: { arab: string; sorot?: [number, number] }) {
   if (!sorot) return <>{arab}</>
@@ -48,7 +48,7 @@ export default function SoalRunner({ soal, onSelesai }: { soal: Soal[]; onSelesa
     <>
       <div className="langkah">
         <span className="langkah__bar" role="progressbar" aria-valuenow={i + 1} aria-valuemin={1} aria-valuemax={soal.length} aria-label="Kemajuan soal">
-          <span style={{ width: `${((i + (pilih ? 1 : 0)) / soal.length) * 100}%` }} />
+          <span style={{ transform: `scaleX(${(i + (pilih ? 1 : 0)) / soal.length})` }} />
         </span>
         <span className="muted small num">
           Soal {i + 1} dari {soal.length}
@@ -60,8 +60,8 @@ export default function SoalRunner({ soal, onSelesai }: { soal: Soal[]; onSelesa
             <Viewer spec={spec} seq={seq} controller={controller} autoPlay hideLabels={!pilih} compact voice={false} />
           </section>
         )}
-        <section className="quiz__panel" key={i}>
-          <span className="muted small">{q.jenis}</span>
+        <section className="quiz__panel card" key={i}>
+          <span className="eyebrow">{q.jenis}</span>
           <h2>
             <Bidi text={q.q} />
           </h2>
@@ -98,8 +98,9 @@ export default function SoalRunner({ soal, onSelesai }: { soal: Soal[]; onSelesa
                 <strong>{ok ? 'Benar.' : 'Belum tepat.'}</strong> <Bidi text={q.sebab} />
               </span>
               <div>
-                <button className="btn" onClick={lanjut} autoFocus>
-                  {i + 1 >= soal.length ? 'Lihat hasil' : 'Soal berikutnya'} <ArrowRight size={14} />
+                <button className="btn btn--cta" onClick={lanjut} autoFocus>
+                  {i + 1 >= soal.length ? 'Lihat hasil' : 'Soal berikutnya'}
+                  <Panah />
                 </button>
               </div>
             </div>

@@ -85,6 +85,13 @@ export default function MakhrajPage() {
 
   return (
     <div className="page ws ws--makhraj">
+      <select className="show-sm pilih" value={mk.id} onChange={(e) => navigate(`/makhraj/${e.target.value}`)} aria-label="Pilih makhraj">
+        {makhrajPoints.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.id}. {m.name}
+          </option>
+        ))}
+      </select>
       <aside className="rail rail--list" aria-label="Daftar 17 makhraj">
         <div className="rail__h">
           5 area · 17 makhraj{' '}
@@ -122,17 +129,12 @@ export default function MakhrajPage() {
       </section>
 
       <aside className="side card">
-        <select className="show-sm" value={mk.id} onChange={(e) => navigate(`/makhraj/${e.target.value}`)} aria-label="Pilih makhraj">
-          {makhrajPoints.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.id}. {m.name}
-            </option>
-          ))}
-        </select>
-        <p className="muted small">
-          Makhraj {mk.id} · {areas.find((a) => a.id === mk.area)?.name}
-        </p>
-        <h2>{mk.name}</h2>
+        <div className="judul">
+          <span className="eyebrow">
+            Makhraj {mk.id} · {areas.find((a) => a.id === mk.area)?.name}
+          </span>
+          <h2 className="judul__nama">{mk.name}</h2>
+        </div>
         <p>
           <Ar className="ar--md">{mk.arabic}</Ar>
         </p>

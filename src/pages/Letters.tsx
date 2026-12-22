@@ -16,9 +16,12 @@ export function LettersIndex() {
   return (
     <div className="page">
       <div className="page__head page__head--row">
-        <h1>Huruf hijaiyah</h1>
+        <div className="judul">
+          <span className="eyebrow">28 huruf + 3 huruf mad</span>
+          <h1>Huruf hijaiyah</h1>
+        </div>
         <p className="muted">
-          28 huruf + 3 huruf mad · klik untuk membuka kartu · M1–M17 = nomor makhraj · dipelajari {learned}/{letters.length}
+          klik untuk membuka kartu · M1–M17 = nomor makhraj · dipelajari {learned}/{letters.length}
         </p>
       </div>
       <div className="page__fill">
@@ -79,6 +82,13 @@ export function LetterPage() {
 
   return (
     <div className="page ws ws--letter">
+      <select className="show-sm pilih" value={letter.id} onChange={(e) => navigate(`/huruf/${e.target.value}`)} aria-label="Pilih huruf">
+        {letters.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.char} — {l.name}
+          </option>
+        ))}
+      </select>
       <aside className="rail" aria-label="Pilih huruf">
         <div className="rail__h">Pilih huruf</div>
         <LetterGrid size="mini" cols={4} activeId={letter.id} />
@@ -122,13 +132,6 @@ export function LetterPage() {
       </section>
 
       <article className="side card" aria-labelledby="letter-title">
-        <select className="show-sm" value={letter.id} onChange={(e) => navigate(`/huruf/${e.target.value}`)} aria-label="Pilih huruf">
-          {letters.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.char} — {l.name}
-            </option>
-          ))}
-        </select>
         <div className="letter__top">
           <Ar className="letter__char">{letter.char}</Ar>
           <div className="letter__meta">

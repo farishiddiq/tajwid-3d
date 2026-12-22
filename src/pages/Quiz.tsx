@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Ar, Bidi } from '../components/common'
+import { Ar, Bidi, Panah } from '../components/common'
 import SoalRunner from '../components/Soal'
 import { getLetter, letters } from '../content'
 import { getHukum, isHukum } from '../content/hukum'
@@ -69,7 +69,10 @@ export default function LatihanPage() {
   return (
     <div className="page page--center">
       <div className="quiz card latihan">
-        <h1>Latihan</h1>
+        <div className="judul">
+          <span className="eyebrow">Ulang berjarak</span>
+          <h1>Latihan</h1>
+        </div>
         {huruf ? (
           <p>
             Fokus pada huruf <Ar className="ar--inline">{huruf.char}</Ar> {huruf.name}.
@@ -104,8 +107,9 @@ export default function LatihanPage() {
           </p>
         )}
         <div className="row-wrap">
-          <button className="btn btn--lg" onClick={() => mulai(tempo)}>
+          <button className="btn btn--lg btn--cta" onClick={() => mulai(tempo)}>
             {tempo ? 'Mulai mengulang' : 'Mulai latihan'}
+            <Panah />
           </button>
           <Link className="btn btn--ghost btn--lg" to="/belajar">
             Jalur belajar

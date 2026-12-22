@@ -43,7 +43,10 @@ export default function ComparePage() {
   return (
     <div className="page">
       <div className="page__head page__head--row">
-        <h1 title="Dua model berdampingan; kamera dan animasi tersinkron.">Bandingkan</h1>
+        <div className="judul">
+          <span className="eyebrow">Kamera & animasi tersinkron</span>
+          <h1 title="Dua model berdampingan; kamera dan animasi tersinkron.">Bandingkan</h1>
+        </div>
       <div className="row-wrap presets" role="group" aria-label="Pasangan siap pakai">
         {comparePairs.map((p) => (
           <button

@@ -1,9 +1,18 @@
-import { Check, Copy, Flag } from '@phosphor-icons/react'
+import { ArrowUpRight, Check, Copy, Flag } from '@phosphor-icons/react'
 import { useState, type ReactNode } from 'react'
 import type React from 'react'
 import { Link } from 'react-router-dom'
 import { config, consonants, getMakhraj, letterHasSifat, madLetters, type Letter } from '../content'
 import { useApp } from '../store'
+
+/** Panah tombol utama, duduk di lingkarannya sendiri. */
+export function Panah() {
+  return (
+    <span className="orb" aria-hidden>
+      <ArrowUpRight size={15} />
+    </span>
+  )
+}
 
 export function Ar({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
@@ -106,7 +115,7 @@ export function ReportButton({ context }: { context: string }) {
   const body = `Konteks: ${context}\nHalaman: ${location.href}\n\nKesalahan yang ditemukan:\n${text}`
   return (
     <>
-      <button className="btn btn--ghost btn--sm" onClick={() => setOpen(true)} title="Laporkan kesalahan konten">
+      <button className="btn btn--ghost btn--sm lapor" onClick={() => setOpen(true)} title="Laporkan kesalahan konten">
         <Flag size={14} /> Laporkan
       </button>
       {open && (

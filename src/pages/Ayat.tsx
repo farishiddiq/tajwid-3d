@@ -30,31 +30,31 @@ export default function AyatPage() {
   const pindah = (d: number) => navigate(`/ayat/${s.no}/${no + d}`)
   return (
     <div className="page ws ws--ayat">
+      <div className="ayat__nav">
+        <select value={s.no} onChange={(e) => navigate(`/ayat/${e.target.value}/1`)} aria-label="Pilih surah">
+          {surahList.map((x) => (
+            <option key={x.no} value={x.no}>
+              {x.no}. {x.nama}
+            </option>
+          ))}
+        </select>
+        <button className="btn btn--ghost btn--icon btn--sm" onClick={() => pindah(-1)} disabled={no <= 1} aria-label="Ayat sebelumnya">
+          <CaretLeft />
+        </button>
+        <span className="num small">
+          Ayat {no}/{s.ayat.length}
+        </span>
+        <button className="btn btn--ghost btn--icon btn--sm" onClick={() => pindah(1)} disabled={no >= s.ayat.length} aria-label="Ayat berikutnya">
+          <CaretRight />
+        </button>
+        <button className="btn btn--sm" onClick={() => (kata === null ? controller.timeline.restart() : setPilihan(null))}>
+          <Play size={13} weight="fill" /> Satu ayat
+        </button>
+      </div>
       <section className="ws__main">
         <Viewer spec={FALLBACK} seq={seq} controller={controller} autoPlay keyboard title={`${s.nama} ayat ${no}`} />
       </section>
       <aside className="side card">
-        <div className="ayat__nav">
-          <select value={s.no} onChange={(e) => navigate(`/ayat/${e.target.value}/1`)} aria-label="Pilih surah">
-            {surahList.map((x) => (
-              <option key={x.no} value={x.no}>
-                {x.no}. {x.nama}
-              </option>
-            ))}
-          </select>
-          <button className="btn btn--ghost btn--icon btn--sm" onClick={() => pindah(-1)} disabled={no <= 1} aria-label="Ayat sebelumnya">
-            <CaretLeft />
-          </button>
-          <span className="num small">
-            Ayat {no}/{s.ayat.length}
-          </span>
-          <button className="btn btn--ghost btn--icon btn--sm" onClick={() => pindah(1)} disabled={no >= s.ayat.length} aria-label="Ayat berikutnya">
-            <CaretRight />
-          </button>
-          <button className="btn btn--sm" onClick={() => (kata === null ? controller.timeline.restart() : setPilihan(null))}>
-            <Play size={13} weight="fill" /> Satu ayat
-          </button>
-        </div>
         <BacaanWarna analysis={a} aktif={kata} nomor={no} onPilih={(i) => (i === kata ? controller.timeline.restart() : setPilihan({ kunci, kata: i }))} />
         <div className="side__body">
           {kata === null ? (

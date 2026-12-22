@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Ar, Bidi, ReportButton } from '../components/common'
 import { getLetter } from '../content'
@@ -23,6 +23,13 @@ export default function HukumPage() {
   const controller = useMemo(() => new ViewerController(), [])
   return (
     <div className="page ws ws--hukum">
+      <select className="show-sm pilih" value={h.id} onChange={(e) => navigate(`/hukum/${e.target.value}`)} aria-label="Pilih hukum">
+        {hukumList.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.nama}
+          </option>
+        ))}
+      </select>
       <nav className="rail rail--list" aria-label="Daftar hukum">
         {KELOMPOK.map((k) => (
           <div key={k.id} className="hk">
@@ -48,16 +55,12 @@ export default function HukumPage() {
         </div>
       </section>
       <aside className="side card">
-        <select className="show-sm" value={h.id} onChange={(e) => navigate(`/hukum/${e.target.value}`)} aria-label="Pilih hukum">
-          {hukumList.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.nama}
-            </option>
-          ))}
-        </select>
-        <h2>
-          {h.nama} <Ar className="ar--md">{h.arab}</Ar>
-        </h2>
+        <div className="judul" style={{ '--titik': h.warna } as CSSProperties}>
+          <span className="eyebrow">{KELOMPOK.find((k) => k.id === h.kelompok)!.nama}</span>
+          <h2>
+            <span className="judul__nama">{h.nama}</span> <Ar className="ar--md">{h.arab}</Ar>
+          </h2>
+        </div>
         <div className="side__body">
           <p>
             <Bidi text={`${h.arti} ${h.ringkas}`} />

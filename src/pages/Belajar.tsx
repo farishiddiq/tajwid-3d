@@ -1,4 +1,4 @@
-import { ArrowRight, Check, LockSimple } from '@phosphor-icons/react'
+import { ArrowUpRight, Check, LockSimple } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bidi, Tabs } from '../components/common'
@@ -14,7 +14,12 @@ export default function BelajarPage() {
   return (
     <div className="page">
       <div className="page__head page__head--row">
-        <h1>Jalur belajar</h1>
+        <div className="judul">
+          <span className="eyebrow">
+            {kurikulum.length} tingkat · {p.total} pelajaran
+          </span>
+          <h1>Jalur belajar</h1>
+        </div>
         <Tabs value={tab} onChange={setTab} tabs={kurikulum.map((x) => ({ id: x.id, label: x.nama }))} />
         <span className="muted small num">
           {p.jumlah} dari {p.total} pelajaran selesai
@@ -51,7 +56,7 @@ export default function BelajarPage() {
                   const now = p.berikut?.id === x.id
                   const isi = (
                     <>
-                      <span className="node__dot">{done ? <Check size={13} weight="bold" /> : open ? <ArrowRight size={13} weight="bold" /> : <LockSimple size={13} />}</span>
+                      <span className="node__dot">{done ? <Check size={13} weight="bold" /> : open ? <ArrowUpRight size={13} /> : <LockSimple size={13} />}</span>
                       <span className="node__isi">
                         <strong>
                           <Bidi text={x.judul} />
