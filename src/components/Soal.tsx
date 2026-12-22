@@ -1,5 +1,6 @@
 import { ArrowRight, Check, X } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
+import { isHukum } from '../content/hukum'
 import { buildSequence } from '../engine/sequence'
 import type { Soal } from '../engine/soal'
 import { buildSpec } from '../engine/spec'
@@ -27,7 +28,7 @@ export default function SoalRunner({ soal, onSelesai }: { soal: Soal[]; onSelesa
   const [benar, setBenar] = useState(0)
   const controller = useMemo(() => new ViewerController(), [])
   const q = soal[i]
-  const seq = useMemo(() => (q?.arab ? buildSequence(q.arab) : null), [q])
+  const seq = useMemo(() => (q?.arab ? buildSequence(q.arab, { focus: isHukum(q.topik) ? q.topik : undefined }) : null), [q])
   const spec = useMemo(() => buildSpec(q?.huruf ?? 'hamzah'), [q])
   if (!q) return null
   const ok = pilih === q.jawab

@@ -35,7 +35,10 @@ export interface Step {
   /** rentang huruf pada teks yang disorot */
   range: [number, number]
   caption: string
+  /** hukum utama langkah ini: warna sorotan dan lencana fase */
   rule: RuleHit | null
+  /** semua hukum yang berlaku; huruf penerima leburan punya dua */
+  rules: RuleHit[]
   /** jarak tempuh aliran saat langkah dimulai */
   travel0: number
   speed: number
@@ -116,6 +119,8 @@ export interface SequenceOptions {
   /** hanya kata ke-from s.d. ke-to (indeks) dari teks; hukumnya tetap dihitung dari teks utuh */
   from?: number
   to?: number
+  /** hukum yang sedang diajarkan: diutamakan bila satu huruf punya lebih dari satu */
+  focus?: RuleId
 }
 
 export function buildSequence(input: string | Analysis, opts: SequenceOptions = {}): Sequence {
@@ -129,12 +134,13 @@ export function buildSequence(input: string | Analysis, opts: SequenceOptions = 
   const steps: Step[] = []
   const neutral = withPose(buildSpec('hamzah'), 'diam', { contact: 'none', glottalStop: false, target: NEUTRAL, contactLabel: '', key: 'diam' })
   let time = 0
-  const add = (s: Omit<Step, 'start' | 'end' | 'travel0' | 'speed' | 'rule'> & { dur: number; rule?: RuleHit | null }) => {
+  const add = (s: Omit<Step, 'start' | 'end' | 'travel0' | 'speed' | 'rule' | 'rules'> & { dur: number; rules?: (RuleHit | null)[] }) => {
     const prev = steps[steps.length - 1]
-    const { dur, rule, ...rest } = s
+    const { dur, rules: calon = [], ...rest } = s
+    const rules = calon.filter((r): r is RuleHit => !!r).sort((x, y) => Number(y.rule === opts.focus) - Number(x.rule === opts.focus))
     const open = Math.max(s.breath, s.sound * 0.8, s.nasal * 0.8)
     const speed = 0.05 + 0.5 * open
-    steps.push({ ...rest, rule: rule ?? null, start: time, end: time + dur, tr: Math.min(s.tr, dur), travel0: prev ? prev.travel0 + (prev.end - prev.start) * prev.speed : 0, speed })
+    steps.push({ ...rest, rule: rules[0] ?? null, rules, start: time, end: time + dur, tr: Math.min(s.tr, dur), travel0: prev ? prev.travel0 + (prev.end - prev.start) * prev.speed : 0, speed })
     time += dur
   }
   const firstPhone = a.phones.findIndex((p) => p.word >= from)
@@ -152,10 +158,15 @@ export function buildSequence(input: string | Analysis, opts: SequenceOptions = 
     const L = CHAR[p.letter]
     const nm = getLetter(p.letter)?.name ?? L
 
+    // huruf yang menerima leburan juga menampilkan hukum huruf sebelumnya
+    const lebur =
+      (pv?.merge === 'penuh' ? hitsOf(i - 1, ['idgham_bilaghunnah', 'alif_lam_syamsiyah', 'idgham_mutamatsilain', 'idgham_mutajanisain', 'idgham_mutaqaribain']) : null) ??
+      (pv?.tanwinTo === 'bila' ? hitsOf(i - 1, ['idgham_bilaghunnah']) : null)
+
     /** dengung dalam posisi huruf tertentu */
-    const ghunnah = (mode: 'ikhfa' | 'iqlab' | 'ikhfa_syafawi' | 'idgham' | 'musyaddadah', rule: RuleHit | null, r: [number, number]) => {
+    const ghunnah = (mode: 'ikhfa' | 'iqlab' | 'ikhfa_syafawi' | 'idgham' | 'musyaddadah', rules: (RuleHit | null)[], r: [number, number]) => {
       const dur = 2 * BEAT
-      const base = { kind: 'ghunnah' as const, dur, tr: 0.26, breath: 0, sound: 0, nasal: 1, voiced: true, beats: 2, phone: i, range: r, rule }
+      const base = { kind: 'ghunnah' as const, dur, tr: 0.26, breath: 0, sound: 0, nasal: 1, voiced: true, beats: 2, phone: i, range: r, rules }
       if (mode === 'ikhfa' && n) {
         const ns = consonantSpec(n)
         const near = ['ta', 'dal', 'tho'].includes(n.letter)
@@ -189,12 +200,12 @@ export function buildSequence(input: string | Analysis, opts: SequenceOptions = 
     if (!skip) {
       if (!p.vowel && p.ghunnah && p.ghunnah !== 'musyaddadah') {
         const h = hitsOf(i, ['ikhfa_haqiqi', 'iqlab', 'ikhfa_syafawi', 'idgham_bighunnah', 'idgham_mimi'])
-        ghunnah(p.ghunnah, h, range)
+        ghunnah(p.ghunnah, [lebur, h], range)
       } else if (p.ghunnah === 'musyaddadah') {
-        ghunnah('musyaddadah', hitsOf(i, ['ghunnah_musyaddadah']), range)
+        ghunnah('musyaddadah', [lebur, hitsOf(i, ['ghunnah_musyaddadah'])], range)
       } else if (p.linBeats) {
         const s = consonantSpec(p)
-        add({ kind: 'mad', dur: p.linBeats * BEAT, tr: 0.3, pose: s.target, spec: s, breath: 0.35, sound: 1, nasal: 0, voiced: true, beats: p.linBeats, phone: i, range, rule: hitsOf(i, ['mad_lin', 'mad_lazim_harfi_mukhaffaf']), caption: `Lin: ${L} dibaca lembut dan dipanjangkan ${p.linBeats} harakat.` })
+        add({ kind: 'mad', dur: p.linBeats * BEAT, tr: 0.3, pose: s.target, spec: s, breath: 0.35, sound: 1, nasal: 0, voiced: true, beats: p.linBeats, phone: i, range, rules: [lebur, hitsOf(i, ['mad_lin', 'mad_lazim_harfi_mukhaffaf'])], caption: `Lin: ${L} dibaca lembut dan dipanjangkan ${p.linBeats} harakat.` })
       } else {
         const s = consonantSpec(p)
         const tashil = p.gharib === 'tashil'
@@ -205,9 +216,6 @@ export function buildSequence(input: string | Analysis, opts: SequenceOptions = 
         let dur = held ? 0.16 : double ? 0.62 : isStopped ? (stop ? 0.46 : s.sound === 'tawassuth' ? 0.52 : 0.64) : 0.3
         if (p.word === to && i === a.phones.length - 1 && isStopped) dur += 0.25
         const rule = hitsOf(i, ['izhar_halqi', 'izhar_muthlaq', 'izhar_syafawi', 'alif_lam_qamariyah', 'lam_tafkhim', 'lam_tarqiq', 'ra_tafkhim', 'ra_tarqiq', 'idgham_mutajanisain'])
-          // huruf yang menerima leburan menampilkan hukum huruf sebelumnya
-          ?? (pv?.merge === 'penuh' ? hitsOf(i - 1, ['idgham_bilaghunnah', 'alif_lam_syamsiyah', 'idgham_mutamatsilain', 'idgham_mutajanisain', 'idgham_mutaqaribain']) : null)
-          ?? (pv?.tanwinTo === 'bila' ? hitsOf(i - 1, ['idgham_bilaghunnah']) : null)
           ?? hitsOf(i, ['qalqalah_sughra', 'qalqalah_kubra'])
         const spec = tashil ? withPose(s, 'tashil', { glottalStop: false, sound: 'rakhawah', contact: 'narrow' }) : p.qalqalah ? s : withPose(s, 'x', { qalqalah: false })
         const pose = tashil ? { ...vowelPose('a', false), glottis: 0.6 } : consonantPose(s, p.vowel)
@@ -216,15 +224,15 @@ export function buildSequence(input: string | Analysis, opts: SequenceOptions = 
           kind: 'huruf', dur, tr: Math.min(dur * 0.6, 0.24), pose, spec,
           breath: nasalC || (stop && !s.hams) ? 0 : s.hams ? (stop ? 0.25 : 1) : 0.3,
           sound: nasalC || (stop && !tashil) ? 0 : s.sound === 'tawassuth' ? 0.5 : 1,
-          nasal: nasalC ? 1 : 0, voiced: !s.hams && !s.glottalStop, beats: 0, phone: i, range, rule,
+          nasal: nasalC ? 1 : 0, voiced: !s.hams && !s.glottalStop, beats: 0, phone: i, range, rules: [lebur, rule],
           caption: tashil ? 'Tashil: hamzah dibaca ringan, di antara hamzah dan alif.' : `${nm}${double ? ' bertasydid, ditekan' : isStopped ? ' mati' : ''}: ${place.charAt(0).toLowerCase()}${place.slice(1)}.`,
         })
         if (p.qalqalah) {
           const big = p.qalqalah === 'kubra'
-          add({ kind: 'pantul', dur: big ? 0.6 : 0.28, tr: big ? 0.6 : 0.28, pose: blendPose(s.target, NEUTRAL, big ? 0.62 : 0.4), spec: s, breath: 0.3, sound: 1, nasal: 0, voiced: true, beats: 0, phone: i, range, rule: hitsOf(i, ['qalqalah_sughra', 'qalqalah_kubra']), caption: big ? 'Makhraj dilepas dengan pantulan kuat.' : 'Makhraj dilepas dengan pantulan ringan.' })
+          add({ kind: 'pantul', dur: big ? 0.6 : 0.28, tr: big ? 0.6 : 0.28, pose: blendPose(s.target, NEUTRAL, big ? 0.62 : 0.4), spec: s, breath: 0.3, sound: 1, nasal: 0, voiced: true, beats: 0, phone: i, range, rules: [hitsOf(i, ['qalqalah_sughra', 'qalqalah_kubra'])], caption: big ? 'Makhraj dilepas dengan pantulan kuat.' : 'Makhraj dilepas dengan pantulan ringan.' })
         } else if (isStopped && s.hams && stop) {
           // kaf & ta mati: suara tertahan, lalu napas keluar
-          add({ kind: 'huruf', dur: 0.24, tr: 0.2, pose: blendPose(s.target, NEUTRAL, 0.35), spec, breath: 1, sound: 0.1, nasal: 0, voiced: false, beats: 0, phone: i, range, rule: null, caption: 'Hams: napas ringan keluar setelah makhraj dilepas.' })
+          add({ kind: 'huruf', dur: 0.24, tr: 0.2, pose: blendPose(s.target, NEUTRAL, 0.35), spec, breath: 1, sound: 0.1, nasal: 0, voiced: false, beats: 0, phone: i, range, caption: 'Hams: napas ringan keluar setelah makhraj dilepas.' })
         }
       }
     }
@@ -242,16 +250,16 @@ export function buildSequence(input: string | Analysis, opts: SequenceOptions = 
       add({
         kind: long ? 'mad' : 'vokal', dur: long ? beats * BEAT : BEAT - 0.3, tr: long ? 0.3 : 0.24, pose, spec,
         breath: 0.4, sound: 1, nasal: 0, voiced: true, beats, phone: i,
-        range: long ? [range[0], Math.max(range[1], a.clusters[long.cl].end)] : range, rule,
+        range: long ? [range[0], Math.max(range[1], a.clusters[long.cl].end)] : range, rules: [rule],
         caption: lin ? 'Imalah: fathah dicondongkan ke kasrah.' : long ? `Dipanjangkan ${beats} harakat: ${MAD_TEXT[v]}, udara mengalir dari rongga mulut.` : VOWEL_TEXT[v],
       })
     }
     if (p.tanwin) {
       const h = hitsOf(i, ['izhar_halqi', 'ikhfa_haqiqi', 'iqlab', 'idgham_bighunnah'])
-      if (p.tanwinTo === 'ikhfa' || p.tanwinTo === 'iqlab' || p.tanwinTo === 'idgham') ghunnah(p.tanwinTo, h, range)
+      if (p.tanwinTo === 'ikhfa' || p.tanwinTo === 'iqlab' || p.tanwinTo === 'idgham') ghunnah(p.tanwinTo, [h], range)
       else if (p.tanwinTo !== 'bila') {
         const s = buildSpec('nun')
-        add({ kind: 'huruf', dur: 0.5, tr: 0.22, pose: s.target, spec: s, breath: 0, sound: 0, nasal: 1, voiced: true, beats: 0, phone: i, range, rule: h, caption: 'Bunyi nun dari tanwin: ujung lidah menyentuh gusi, jelas tanpa ditahan.' })
+        add({ kind: 'huruf', dur: 0.5, tr: 0.22, pose: s.target, spec: s, breath: 0, sound: 0, nasal: 1, voiced: true, beats: 0, phone: i, range, rules: [h], caption: 'Bunyi nun dari tanwin: ujung lidah menyentuh gusi, jelas tanpa ditahan.' })
       }
     }
     if (a.clusters[p.cl].saktah || (p.long && a.clusters[p.long.cl].saktah))
@@ -286,7 +294,7 @@ export function buildSequence(input: string | Analysis, opts: SequenceOptions = 
 
   const textStart = a.words[from]?.start ?? 0
   return {
-    key: `seq:${a.text}:${from}-${to}:${opts.waqf ?? true}`,
+    key: `seq:${a.text}:${from}-${to}:${opts.waqf ?? true}:${opts.focus ?? ''}`,
     analysis: a,
     text: a.text.slice(textStart, a.words[to]?.end ?? a.text.length),
     textStart,

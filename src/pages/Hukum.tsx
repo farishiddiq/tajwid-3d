@@ -19,7 +19,7 @@ export default function HukumPage() {
   const [i, setI] = useState(0)
   useEffect(() => setI(0), [h])
   const c = contoh[i] ?? contoh[0]
-  const seq = useMemo(() => buildSequence(c.arab), [c])
+  const seq = useMemo(() => buildSequence(c.arab, { focus: c.rule }), [c])
   const controller = useMemo(() => new ViewerController(), [])
   return (
     <div className="page ws ws--hukum">

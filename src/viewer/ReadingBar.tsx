@@ -35,12 +35,16 @@ export default function ReadingBar({ seq, timeline, hideRule }: { seq: Sequence;
       </p>
       <div className="reading__info">
         <div className="reading__row">
-          {rule && (
-            <span className="reading__rule" style={{ borderColor: rule.warna }}>
-              <i style={{ background: rule.warna }} /> {rule.nama}
-            </span>
-          )}
-          {step.beats > 0 && (
+          {!hideRule &&
+            step.rules.map((r) => {
+              const h = getHukum(r.rule)
+              return (
+                <span key={r.rule} className="reading__rule" style={{ borderColor: h.warna }}>
+                  <i style={{ background: h.warna }} /> {h.nama}
+                </span>
+              )
+            })}
+          {!hideRule && step.beats > 0 && (
             <span className="beats" aria-label={`${step.beats} harakat`}>
               {Array.from({ length: step.beats }, (_, i) => (
                 <span key={i} className="beats__cell">

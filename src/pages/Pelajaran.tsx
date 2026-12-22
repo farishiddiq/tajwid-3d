@@ -15,7 +15,7 @@ import { ViewerController } from '../viewer/controller'
 import Viewer from '../viewer/Viewer'
 
 function KartuView({ k, controller }: { k: Kartu; controller: ViewerController }) {
-  const seq = useMemo(() => (k.arab ? buildSequence(k.arab) : k.baca ? buildSequence(k.baca, { waqf: false }) : null), [k])
+  const seq = useMemo(() => (k.arab ? buildSequence(k.arab, { focus: k.hukum }) : k.baca ? buildSequence(k.baca, { waqf: false }) : null), [k])
   const spec = useMemo(() => buildSpec(k.huruf ?? 'hamzah', k.sifat ? { focus: getSifat(k.sifat)!.focus } : undefined), [k])
   return <Viewer spec={spec} seq={seq} controller={controller} camera={k.kamera ?? 'oblique'} cutOverride={k.utuh ? false : null} autoPlay keyboard />
 }

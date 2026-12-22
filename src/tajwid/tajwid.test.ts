@@ -91,6 +91,27 @@ describe('rangkaian animasi', () => {
       expect(s.steps.some((x) => x.rule?.rule === 'idgham_bilaghunnah' && x.nasal > 0), c.arab).toBe(false)
     }
   })
+  it('setiap contoh menyalakan hukum yang diajarkannya', () => {
+    const mati = contohList.filter((c) => {
+      const s = buildSequence(c.arab, { focus: c.rule })
+      return !s.steps.some((x) => x.rule?.rule === c.rule)
+    })
+    expect(mati.map((c) => `${c.rule} ${c.arab}`)).toEqual([])
+  })
+  it('huruf penerima leburan menampilkan kedua hukum, yang diminta lebih dulu', () => {
+    const di = (focus?: RuleId) => buildSequence('ٱلرَّحِيمِ', { focus }).steps.find((x) => x.rules.length > 1)!.rules.map((r) => r.rule)
+    expect(di()).toEqual(['alif_lam_syamsiyah', 'ra_tafkhim'])
+    expect(di('ra_tafkhim')).toEqual(['ra_tafkhim', 'alif_lam_syamsiyah'])
+  })
+  it('di ayat surah, tidak ada hukum yang hilang dari animasi', () => {
+    const hilang = surahList.flatMap((su) =>
+      su.ayat.flatMap((t) => {
+        const s = buildSequence(t)
+        return s.analysis.hits.filter((h) => !s.steps.some((x) => x.rules.includes(h))).map((h) => `${h.rule} ${t}`)
+      }),
+    )
+    expect(hilang).toEqual([])
+  })
   it('langkah aktif selalu ditemukan', () => {
     const s = buildSequence(surahList[0].ayat[6])
     for (let t = 0; t <= s.duration; t += 0.21) expect(stepAt(s, t).step).toBeTruthy()
